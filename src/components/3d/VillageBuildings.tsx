@@ -1,19 +1,22 @@
 import React from 'react';
 import * as THREE from 'three';
-import { Memory } from '../../types';
+import { Memory, TimeOfDay } from '../../types';
 import { PhotoFrame3D } from './PhotoFrame3D';
 
 interface VillageBuildingsProps {
   memories: Memory[];
   playerPos: THREE.Vector3;
   onSelectMemory: (mem: Memory) => void;
+  timeOfDay?: TimeOfDay;
 }
 
 export const VillageBuildings: React.FC<VillageBuildingsProps> = ({
   memories,
   playerPos,
   onSelectMemory,
+  timeOfDay = 'morning',
 }) => {
+  const isNight = timeOfDay === 'night' || timeOfDay === 'evening';
   const getMemoriesByLoc = (locId: string) => memories.filter((m) => m.locationId === locId);
 
   const riverMems = getMemoriesByLoc('river_bazaar_village');
@@ -130,6 +133,23 @@ export const VillageBuildings: React.FC<VillageBuildingsProps> = ({
           <mesh position={[0, 3.7, 0]} rotation={[0, Math.PI / 4, 0]}>
             <coneGeometry args={[4.6, 2.2, 4]} />
             <meshStandardMaterial color="#334155" roughness={0.4} />
+          </mesh>
+          {/* Illuminated Windows */}
+          <mesh position={[-1.2, 1.8, 2.02]}>
+            <planeGeometry args={[0.9, 0.9]} />
+            <meshStandardMaterial
+              color="#fef08a"
+              emissive={isNight ? '#f59e0b' : '#334155'}
+              emissiveIntensity={isNight ? 1.6 : 0.1}
+            />
+          </mesh>
+          <mesh position={[1.2, 1.8, 2.02]}>
+            <planeGeometry args={[0.9, 0.9]} />
+            <meshStandardMaterial
+              color="#fef08a"
+              emissive={isNight ? '#f59e0b' : '#334155'}
+              emissiveIntensity={isNight ? 1.6 : 0.1}
+            />
           </mesh>
         </group>
       </group>

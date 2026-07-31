@@ -1,17 +1,24 @@
 import React, { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { BenchConfig } from '../../types';
+import { BenchConfig, TimeOfDay } from '../../types';
 import { BENCH_CONFIGS_EXPANDED } from '../../data/trailConfigs';
+import { DistantWorldHorizon } from './DistantWorldHorizon';
+import { RealisticLightingFixtures } from './RealisticLightingFixtures';
 
 export const VILLAGE_BENCHES: BenchConfig[] = BENCH_CONFIGS_EXPANDED;
 
 interface TerrainAndRiverProps {
   onSelectBench?: (bench: BenchConfig) => void;
   playerPos: THREE.Vector3;
+  timeOfDay?: TimeOfDay;
 }
 
-export const TerrainAndRiver: React.FC<TerrainAndRiverProps> = ({ onSelectBench, playerPos }) => {
+export const TerrainAndRiver: React.FC<TerrainAndRiverProps> = ({
+  onSelectBench,
+  playerPos,
+  timeOfDay = 'morning',
+}) => {
   const riverMatRef = useRef<THREE.MeshStandardMaterial>(null);
   const lakeMatRef = useRef<THREE.MeshStandardMaterial>(null);
 
@@ -307,29 +314,17 @@ export const TerrainAndRiver: React.FC<TerrainAndRiverProps> = ({ onSelectBench,
             </mesh>
 
             {isNear && (
-              <pointLight color="#fef08a" intensity={3.0} distance={4} position={[0, 1.0, 0]} />
+              <pointLight color="#fef08a" intensity={2.0} distance={5} position={[0, 1.0, 0]} />
             )}
           </group>
         );
       })}
 
-      {/* 10. Outer Boundary Hills & Bamboo Forests */}
-      {[-138, 138].map((edgeX, idx) => (
-        <group key={`edgeX_${idx}`} position={[edgeX, 0, 0]}>
-          <mesh position={[0, 8, 0]}>
-            <boxGeometry args={[6, 16, 280]} />
-            <meshStandardMaterial color="#14532d" roughness={0.9} />
-          </mesh>
-        </group>
-      ))}
-      {[-138, 138].map((edgeZ, idx) => (
-        <group key={`edgeZ_${idx}`} position={[0, 0, edgeZ]}>
-          <mesh position={[0, 8, 0]}>
-            <boxGeometry args={[280, 16, 6]} />
-            <meshStandardMaterial color="#14532d" roughness={0.9} />
-          </mesh>
-        </group>
-      ))}
+      {/* 10. REALISTIC DYNAMIC HORIZON & DISTANT WORLD (Infinite Landscape) */}
+      <DistantWorldHorizon timeOfDay={timeOfDay} />
+
+      {/* 11. PHYSICALLY BELIEVABLE LIGHTING FIXTURES (Street Lamps, Lanterns, Shop Bulbs) */}
+      <RealisticLightingFixtures playerPos={playerPos} timeOfDay={timeOfDay} />
     </group>
   );
 };

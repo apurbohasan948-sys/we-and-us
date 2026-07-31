@@ -160,7 +160,7 @@ export const MemoryWorldCanvas: React.FC<MemoryWorldCanvasProps> = ({
             depth: true,
             precision: envSettings.quality === 'low' ? 'lowp' : 'mediump',
           }}
-          camera={{ position: [0, 8, 12], fov: 72, near: 0.4, far: 280 }}
+          camera={{ position: [0, 8, 12], fov: 72, near: 0.4, far: 750 }}
           onClick={handleGroundClick}
           className="w-full h-full cursor-pointer"
         >
@@ -179,6 +179,7 @@ export const MemoryWorldCanvas: React.FC<MemoryWorldCanvasProps> = ({
         {/* Open World Terrain, Rivers & Resting Benches */}
         <TerrainAndRiver
           playerPos={playerPos}
+          timeOfDay={envSettings.timeOfDay}
           onSelectBench={(bench) => handleSelectBench(bench)}
         />
 
@@ -189,6 +190,7 @@ export const MemoryWorldCanvas: React.FC<MemoryWorldCanvasProps> = ({
         <VillageBuildings
           memories={memories}
           playerPos={playerPos}
+          timeOfDay={envSettings.timeOfDay}
           onSelectMemory={onSelectMemory}
         />
 

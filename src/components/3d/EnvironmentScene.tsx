@@ -91,22 +91,23 @@ export const EnvironmentScene: React.FC<EnvironmentSceneProps> = ({
       case 'night':
       default:
         return {
-          sky: '#0f172a',
-          fog: '#1e293b',
-          ambient: '#334155',
-          ambientIntensity: 0.35,
-          sunColor: '#38bdf8',
-          sunIntensity: 0.8,
-          sunPos: [-20, 30, 20] as [number, number, number],
+          sky: '#090d16',
+          fog: '#111827',
+          ambient: '#1e293b',
+          ambientIntensity: 0.45,
+          sunColor: '#93c5fd', // Silvery soft moonlight
+          sunIntensity: 0.95,
+          sunPos: [-30, 45, 25] as [number, number, number],
         };
     }
   }, [timeOfDay]);
 
   const fogRange = useMemo(() => {
-    if (isFoggy) return [50, 180] as [number, number];
-    if (weather === 'cloudy') return [90, 240] as [number, number];
-    return [120, 320] as [number, number];
-  }, [isFoggy, weather]);
+    if (isFoggy) return [40, 200] as [number, number];
+    if (weather === 'cloudy') return [100, 320] as [number, number];
+    if (timeOfDay === 'night') return [120, 420] as [number, number];
+    return [160, 520] as [number, number];
+  }, [isFoggy, weather, timeOfDay]);
 
   const starPositions = useMemo(() => {
     const pos = new Float32Array(starParticleCount * 3);
@@ -167,6 +168,21 @@ export const EnvironmentScene: React.FC<EnvironmentSceneProps> = ({
         shadow-camera-top={45}
         shadow-camera-bottom={-45}
       />
+
+      {(timeOfDay === 'night' || timeOfDay === 'evening') && (
+        <group position={[-60, 80, 50]}>
+          {/* Moon Glowing Disc */}
+          <mesh>
+            <sphereGeometry args={[4.2, 24, 24]} />
+            <meshBasicMaterial color="#e0f2fe" />
+          </mesh>
+          {/* Soft Moonlight Halo Corona */}
+          <mesh>
+            <sphereGeometry args={[7.0, 16, 16]} />
+            <meshBasicMaterial color="#38bdf8" transparent opacity={0.18} depthWrite={false} />
+          </mesh>
+        </group>
+      )}
 
       {(timeOfDay === 'night' || timeOfDay === 'evening' || timeOfDay === 'sunset') && (
         <points ref={starsRef}>
