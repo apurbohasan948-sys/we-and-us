@@ -124,10 +124,11 @@ export const MemoryModal: React.FC<MemoryModalProps> = ({
             {/* Lightbox Maximize Button */}
             <button
               onClick={() => setIsFullscreenImage(true)}
-              className="absolute top-4 left-4 p-2 rounded-full bg-slate-950/60 hover:bg-slate-800 text-white backdrop-blur-md border border-white/10 transition shadow-md opacity-0 group-hover:opacity-100"
-              title="Fullscreen View"
+              className="absolute top-4 left-4 p-2.5 rounded-full bg-slate-950/70 hover:bg-amber-500 hover:text-slate-950 text-white backdrop-blur-md border border-white/20 transition shadow-md opacity-0 group-hover:opacity-100 flex items-center space-x-1.5 text-xs font-medium"
+              title="Fullscreen High-Def View"
             >
               <Maximize2 className="w-4 h-4" />
+              <span className="hidden sm:inline">Fullscreen HD</span>
             </button>
 
             {/* Next/Prev Arrow Controls */}
@@ -135,13 +136,13 @@ export const MemoryModal: React.FC<MemoryModalProps> = ({
               <>
                 <button
                   onClick={handlePrevPhoto}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-slate-950/60 hover:bg-amber-500 hover:text-slate-950 text-white backdrop-blur-md border border-white/10 transition shadow-lg"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-slate-950/70 hover:bg-amber-500 hover:text-slate-950 text-white backdrop-blur-md border border-white/20 transition shadow-lg z-10"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
                 <button
                   onClick={handleNextPhoto}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-slate-950/60 hover:bg-amber-500 hover:text-slate-950 text-white backdrop-blur-md border border-white/10 transition shadow-lg"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-slate-950/70 hover:bg-amber-500 hover:text-slate-950 text-white backdrop-blur-md border border-white/20 transition shadow-lg z-10"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
@@ -149,20 +150,31 @@ export const MemoryModal: React.FC<MemoryModalProps> = ({
             )}
           </div>
 
-          {/* Thumbnail Strip (if multiple photos) */}
+          {/* Thumbnail Strip (if multiple photos/videos) */}
           {currentMemory.media.length > 1 && (
-            <div className="p-3 bg-slate-950/80 border-t border-white/10 flex items-center space-x-2 overflow-x-auto scrollbar-none">
+            <div className="p-3 bg-slate-950/90 border-t border-white/10 flex items-center space-x-2.5 overflow-x-auto scrollbar-none">
               {currentMemory.media.map((med, idx) => (
                 <button
                   key={med.id || idx}
                   onClick={() => setActiveMediaIndex(idx)}
-                  className={`relative w-14 h-14 rounded-xl overflow-hidden border-2 transition flex-shrink-0 ${
+                  className={`relative w-16 h-16 rounded-xl overflow-hidden border-2 transition flex-shrink-0 bg-slate-800 ${
                     idx === activeMediaIndex
-                      ? 'border-amber-400 scale-105 shadow-md'
+                      ? 'border-amber-400 scale-105 shadow-md ring-2 ring-amber-400/40'
                       : 'border-transparent opacity-60 hover:opacity-100'
                   }`}
                 >
-                  <img src={med.url} alt="" className="w-full h-full object-cover" />
+                  {med.type === 'video' ? (
+                    <div className="relative w-full h-full bg-slate-900 flex items-center justify-center">
+                      <video src={med.url} className="w-full h-full object-cover" />
+                      <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                        <div className="w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center shadow">
+                          <span className="text-[10px] ml-0.5">▶</span>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <img src={med.url} alt="" className="w-full h-full object-cover" />
+                  )}
                 </button>
               ))}
             </div>
@@ -276,18 +288,31 @@ export const MemoryModal: React.FC<MemoryModalProps> = ({
         </div>
       </div>
 
-      {/* Fullscreen Lightbox View */}
+      {/* Fullscreen High-Def Lightbox View */}
       {isFullscreenImage && (
         <div
           onClick={() => setIsFullscreenImage(false)}
-          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 cursor-zoom-out"
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 sm:p-8 cursor-zoom-out animate-fade-in"
         >
-          <img
-            src={currentMedia.url}
-            alt=""
-            className="max-w-full max-h-full object-contain rounded-2xl shadow-2xl"
-          />
-          <button className="absolute top-6 right-6 p-3 rounded-full bg-white/10 text-white">
+          {currentMedia.type === 'video' ? (
+            <video
+              src={currentMedia.url}
+              controls
+              autoPlay
+              className="max-w-full max-h-full rounded-2xl shadow-2xl border border-white/20"
+              onClick={(e) => e.stopPropagation()}
+            />
+          ) : (
+            <img
+              src={currentMedia.url}
+              alt={currentMedia.caption || currentMemory.title}
+              className="max-w-full max-h-full object-contain rounded-2xl shadow-2xl border border-white/20"
+            />
+          )}
+          <button
+            onClick={() => setIsFullscreenImage(false)}
+            className="absolute top-6 right-6 p-3 rounded-full bg-slate-900/80 text-white border border-white/20 hover:bg-amber-500 hover:text-slate-950 transition shadow-2xl"
+          >
             <X className="w-6 h-6" />
           </button>
         </div>
