@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { ViewMode, EnvironmentSettings, Memory, LocationConfig } from './types';
+import { ViewMode, EnvironmentSettings, Memory, LocationConfig, BenchConfig } from './types';
 import { INITIAL_MEMORIES } from './data/defaultMemories';
 import { LOCATION_CONFIGS } from './data/locationConfigs';
 import { soundManager } from './audio/soundManager';
@@ -16,6 +16,8 @@ import { AlbumsView } from './components/ui/AlbumsView';
 import { ShareModal } from './components/ui/ShareModal';
 import { LandscapePrompt } from './components/ui/LandscapePrompt';
 import { Minimap } from './components/ui/Minimap';
+import { CinematicViewOverlay } from './components/ui/CinematicViewOverlay';
+import { DiscoveryBanner } from './components/ui/DiscoveryBanner';
 
 import {
   seedInitialFirestoreData,
@@ -125,6 +127,7 @@ export default function App() {
   // Teleport Target Vector for 3D Camera/Player
   const [teleportTarget, setTeleportTarget] = useState<THREE.Vector3 | null>(null);
   const [playerPos, setPlayerPos] = useState<THREE.Vector3>(() => new THREE.Vector3(0, 0, 5));
+  const [activeBench, setActiveBench] = useState<BenchConfig | null>(null);
 
   // Admin & Share Modals
   const [isAdminOpen, setIsAdminOpen] = useState(false);
@@ -206,12 +209,37 @@ export default function App() {
             teleportTarget={teleportTarget}
             onMovementChange={handleMovementChange}
             onPositionUpdate={setPlayerPos}
+            activeBench={activeBench}
+            onBenchSelect={setActiveBench}
           />
+
+          {/* Discovery Banner Notification System */}
+          <DiscoveryBanner
+            playerPos={playerPos}
+            memories={memories}
+            onSelectMemory={(mem) => {
+              setSelectedMemory(mem);
+              setSelectedLocationId(mem.locationId);
+            }}
+          />
+
+          {/* Bench Cinematic Sitting Overlay */}
+          {activeBench && (
+            <CinematicViewOverlay
+              bench={activeBench}
+              onStandUp={() => setActiveBench(null)}
+              memories={memories.filter((m) => m.locationId === selectedLocationId || true)}
+              onSelectMemory={(mem) => {
+                setSelectedMemory(mem);
+                setSelectedLocationId(mem.locationId);
+              }}
+            />
+          )}
 
           {/* Minimap Overlay with Fast Travel */}
           <div
             className={`transition-opacity duration-500 ${
-              showUI ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+              showUI && !activeBench ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
             }`}
           >
             <Minimap
@@ -227,18 +255,18 @@ export default function App() {
           </div>
 
           {/* Mobile Joystick Controls (always accessible while walking) */}
-          <MobileJoystick onMove={setJoystickInput} />
+          {!activeBench && <MobileJoystick onMove={setJoystickInput} />}
 
-          {/* Instruction Overlay on bottom desktop (Fades out when walking) */}
+          {/* Instruction Overlay on bottom desktop (Fades out when walking or sitting) */}
           <div
             className={`absolute bottom-6 left-1/2 -translate-x-1/2 hidden md:flex items-center space-x-3 bg-slate-900/80 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/10 text-xs text-slate-300 shadow-2xl pointer-events-none transition-opacity duration-500 ${
-              showUI ? 'opacity-100' : 'opacity-0'
+              showUI && !activeBench ? 'opacity-100' : 'opacity-0'
             }`}
           >
-            <span className="font-semibold text-amber-300">Controls:</span>
+            <span className="font-semibold text-amber-300 font-mono">Controls:</span>
             <span>WASD / Arrow Keys to walk</span>
             <span className="text-white/30">•</span>
-            <span>Click ground to navigate</span>
+            <span>Click benches to sit & relax</span>
             <span className="text-white/30">•</span>
             <span>Drag to rotate 360° camera</span>
           </div>

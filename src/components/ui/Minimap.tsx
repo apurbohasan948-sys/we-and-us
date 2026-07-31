@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import * as THREE from 'three';
 import { LocationConfig, Memory } from '../../types';
-import { Compass, Maximize2, Minimize2, Navigation, MapPin } from 'lucide-react';
+import { MEMORY_TRAILS, DISCOVERY_POINTS } from '../../data/trailConfigs';
+import { Compass, Maximize2, Minimize2, Navigation, Sparkles } from 'lucide-react';
 
 interface MinimapProps {
   playerPos: THREE.Vector3;
@@ -43,7 +44,7 @@ export const Minimap: React.FC<MinimapProps> = ({
         <div className="bg-slate-950/80 px-3 py-1.5 flex items-center justify-between border-b border-amber-500/20 text-xs">
           <div className="flex items-center space-x-1.5 font-bold text-amber-300 font-serif">
             <Compass className="w-4 h-4 text-amber-400 animate-spin-slow" />
-            <span>Gramin Map (গ্রামীন ম্যাপ)</span>
+            <span>Gramin Trails Map (গ্রামীন ট্রেইল ম্যাপ)</span>
           </div>
           <button
             onClick={() => setIsExpanded(!isExpanded)}
@@ -86,14 +87,38 @@ export const Minimap: React.FC<MinimapProps> = ({
               fill="none"
             />
 
-            {/* Brick & Village Dirt Branch Paths */}
-            <path
-              d="M 50 50 L 15 20 M 50 50 L 85 20 M 15 76 L 85 90"
-              stroke="#b45309"
-              strokeWidth="2"
-              fill="none"
-              strokeDasharray="3 1.5"
-            />
+            {/* Render 6 Memory Trail Paths */}
+            {MEMORY_TRAILS.map((trail) => {
+              const pathD = trail.pathPoints
+                .map((pt, i) => {
+                  const m = worldToMap(pt[0], pt[2]);
+                  return `${i === 0 ? 'M' : 'L'} ${m.x} ${m.y}`;
+                })
+                .join(' ');
+
+              return (
+                <path
+                  key={`trail_svg_${trail.id}`}
+                  d={pathD}
+                  stroke={trail.color}
+                  strokeWidth="2.2"
+                  fill="none"
+                  strokeDasharray="1.5 1"
+                  strokeLinecap="round"
+                  opacity="0.9"
+                />
+              );
+            })}
+
+            {/* Render Discovery Points */}
+            {DISCOVERY_POINTS.map((disc) => {
+              const p = worldToMap(disc.position[0], disc.position[2]);
+              return (
+                <g key={`disc_svg_${disc.id}`}>
+                  <circle cx={p.x} cy={p.y} r="2.2" fill="#f59e0b" stroke="#ffffff" strokeWidth="0.6" />
+                </g>
+              );
+            })}
 
             {/* 3 Regional Village Zone Outer Bounds */}
             {locations.map((loc) => {
@@ -201,7 +226,7 @@ export const Minimap: React.FC<MinimapProps> = ({
           <span>
             X: {Math.round(playerPos.x)} | Z: {Math.round(playerPos.z)}
           </span>
-          <span className="text-amber-400 font-sans font-medium">Click map to teleport</span>
+          <span className="text-amber-400 font-sans font-medium">Trails & Discovery World</span>
         </div>
       </div>
     </div>

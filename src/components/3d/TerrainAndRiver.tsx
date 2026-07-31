@@ -2,16 +2,9 @@ import React, { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { BenchConfig } from '../../types';
+import { BENCH_CONFIGS_EXPANDED } from '../../data/trailConfigs';
 
-// Preset Resting Benches across the 3 Large Bangladeshi Village Regions
-export const VILLAGE_BENCHES: BenchConfig[] = [
-  { id: 'bench_river', name: 'Padma River Dock Bench', position: [-82, 0, 68], rotation: Math.PI / 4 },
-  { id: 'bench_tea_tong', name: 'River Bazaar Tea Stall Bench', position: [-78, 0, 76], rotation: -Math.PI / 3 },
-  { id: 'bench_paddy', name: 'Mustard Field Pavilion Bench', position: [-20, 0, -82], rotation: 0 },
-  { id: 'bench_school', name: 'Gram School Courtyard Bench', position: [-10, 0, -78], rotation: Math.PI / 2 },
-  { id: 'bench_hill', name: 'Srimangal Hill Gazebo Bench', position: [94, 0, 48], rotation: -Math.PI / 4 },
-  { id: 'bench_banyan', name: 'Ancient Bot Gach Shade Bench', position: [85, 0, 38], rotation: Math.PI / 6 },
-];
+export const VILLAGE_BENCHES: BenchConfig[] = BENCH_CONFIGS_EXPANDED;
 
 interface TerrainAndRiverProps {
   onSelectBench?: (bench: BenchConfig) => void;

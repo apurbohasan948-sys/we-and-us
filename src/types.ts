@@ -63,7 +63,31 @@ export type ViewMode = '3d' | 'timeline' | 'map' | 'albums';
 export interface BenchConfig {
   id: string;
   name: string;
+  trailId?: string;
   position: [number, number, number];
   rotation: number; // Y angle in rad
+  cinematicViewTarget?: [number, number, number];
+}
+
+export interface TrailConfig {
+  id: string;
+  name: string;
+  bengaliName: string;
+  description: string;
+  color: string;
+  pathPoints: [number, number, number][];
+  locationId: LocationType;
+}
+
+export interface DiscoveryPoint {
+  id: string;
+  name: string;
+  bengaliName: string;
+  category: 'trail' | 'hidden_viewpoint' | 'secret_memory' | 'village_landmark';
+  position: [number, number, number];
+  radius: number;
+  description: string;
+  rewardStory?: string;
+  rewardMemoryId?: string;
 }
 

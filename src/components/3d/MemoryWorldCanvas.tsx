@@ -8,6 +8,7 @@ import { TerrainAndRiver } from './TerrainAndRiver';
 import { VillageBuildings } from './VillageBuildings';
 import { AnimatedFauna } from './AnimatedFauna';
 import { PlayerCharacter } from './PlayerCharacter';
+import { MemoryTrail3D } from './MemoryTrail3D';
 
 interface MemoryWorldCanvasProps {
   memories: Memory[];
@@ -18,6 +19,8 @@ interface MemoryWorldCanvasProps {
   teleportTarget?: THREE.Vector3 | null;
   onMovementChange?: (isMoving: boolean) => void;
   onPositionUpdate?: (pos: THREE.Vector3) => void;
+  activeBench?: BenchConfig | null;
+  onBenchSelect?: (bench: BenchConfig | null) => void;
 }
 
 export const MemoryWorldCanvas: React.FC<MemoryWorldCanvasProps> = ({
@@ -29,10 +32,18 @@ export const MemoryWorldCanvas: React.FC<MemoryWorldCanvasProps> = ({
   teleportTarget,
   onMovementChange,
   onPositionUpdate,
+  activeBench,
+  onBenchSelect,
 }) => {
   const [playerPos, setPlayerPos] = useState<THREE.Vector3>(() => new THREE.Vector3(0, 0, 5));
   const [targetClickPos, setTargetClickPos] = useState<THREE.Vector3 | null>(null);
-  const [activeBench, setActiveBench] = useState<BenchConfig | null>(null);
+  const [internalBench, setInternalBench] = useState<BenchConfig | null>(null);
+  const currentBench = activeBench !== undefined ? activeBench : internalBench;
+
+  const handleSelectBench = (bench: BenchConfig | null) => {
+    setInternalBench(bench);
+    if (onBenchSelect) onBenchSelect(bench);
+  };
 
   const handlePlayerPosUpdate = (pos: THREE.Vector3) => {
     setPlayerPos(pos);
@@ -42,7 +53,7 @@ export const MemoryWorldCanvas: React.FC<MemoryWorldCanvasProps> = ({
   const handleGroundClick = (e: any) => {
     if (e.point) {
       setTargetClickPos(e.point.clone());
-      setActiveBench(null);
+      handleSelectBench(null);
     }
   };
 
@@ -84,8 +95,11 @@ export const MemoryWorldCanvas: React.FC<MemoryWorldCanvasProps> = ({
         {/* Open World Terrain, Rivers & Resting Benches */}
         <TerrainAndRiver
           playerPos={playerPos}
-          onSelectBench={(bench) => setActiveBench(bench)}
+          onSelectBench={(bench) => handleSelectBench(bench)}
         />
+
+        {/* 3D Memory Trails, Lanterns, Signposts & Gazebos */}
+        <MemoryTrail3D />
 
         {/* Bangladeshi Village Buildings & In-World 3D Memory Media */}
         <VillageBuildings
@@ -105,8 +119,8 @@ export const MemoryWorldCanvas: React.FC<MemoryWorldCanvasProps> = ({
           targetClickPos={targetClickPos}
           clearTargetClick={() => setTargetClickPos(null)}
           teleportPos={teleportTarget}
-          activeBench={activeBench}
-          onStandUp={() => setActiveBench(null)}
+          activeBench={currentBench}
+          onStandUp={() => handleSelectBench(null)}
         />
       </Canvas>
     </div>
