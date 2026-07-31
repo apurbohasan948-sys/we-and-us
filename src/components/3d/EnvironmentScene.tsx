@@ -103,9 +103,9 @@ export const EnvironmentScene: React.FC<EnvironmentSceneProps> = ({
   }, [timeOfDay]);
 
   const fogRange = useMemo(() => {
-    if (isFoggy) return [5, 35] as [number, number];
-    if (weather === 'cloudy') return [15, 55] as [number, number];
-    return [25, 80] as [number, number];
+    if (isFoggy) return [50, 180] as [number, number];
+    if (weather === 'cloudy') return [90, 240] as [number, number];
+    return [120, 320] as [number, number];
   }, [isFoggy, weather]);
 
   const starPositions = useMemo(() => {

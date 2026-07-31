@@ -309,9 +309,18 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
     const intersects = _raycaster.intersectObjects(scene.children, true);
     let finalDist = maxRayDist;
     for (let hit of intersects) {
-      if (hit.object && hit.object !== groupRef.current && !hit.object.userData?.isCharacter && hit.object.type === 'Mesh') {
-        if (hit.distance > 0.8 && hit.distance < finalDist) {
-          finalDist = hit.distance - 0.3;
+      const obj = hit.object as THREE.Mesh;
+      if (
+        obj &&
+        (obj as THREE.Object3D) !== groupRef.current &&
+        !obj.userData?.isCharacter &&
+        obj.isMesh &&
+        obj.geometry?.type !== 'PlaneGeometry' &&
+        obj.geometry?.type !== 'CircleGeometry' &&
+        !(obj as any).isInstancedMesh
+      ) {
+        if (hit.distance > 1.2 && hit.distance < finalDist) {
+          finalDist = Math.max(1.5, hit.distance - 0.3);
         }
       }
     }
