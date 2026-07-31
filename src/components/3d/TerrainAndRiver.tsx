@@ -5,6 +5,7 @@ import { BenchConfig, TimeOfDay } from '../../types';
 import { BENCH_CONFIGS_EXPANDED } from '../../data/trailConfigs';
 import { DistantWorldHorizon } from './DistantWorldHorizon';
 import { RealisticLightingFixtures } from './RealisticLightingFixtures';
+import { VillageForests } from './VillageForests';
 
 export const VILLAGE_BENCHES: BenchConfig[] = BENCH_CONFIGS_EXPANDED;
 
@@ -244,25 +245,8 @@ export const TerrainAndRiver: React.FC<TerrainAndRiverProps> = ({
         <meshStandardMaterial color="#15803d" roughness={0.8} />
       </instancedMesh>
 
-      {/* 7. Coconut & Date Trees (Khejur & Narikel Gach) */}
-      {palmTreeInstances.map((pos, i) => (
-        <group key={`palm_${i}`} position={pos}>
-          {/* Curved Trunk */}
-          <mesh position={[0, 4.0, 0]} rotation={[0.05, 0, 0.05]}>
-            <cylinderGeometry args={[0.35, 0.5, 8.0, 8]} />
-            <meshStandardMaterial color="#78350f" roughness={0.9} />
-          </mesh>
-          {/* Palm Fronds Canopy */}
-          <group position={[0, 8.0, 0]}>
-            {[0, Math.PI / 3, (2 * Math.PI) / 3, Math.PI, (4 * Math.PI) / 3, (5 * Math.PI) / 3].map((rot, rIdx) => (
-              <mesh key={rIdx} rotation={[0.4, rot, 0]} position={[0, 0, 0]}>
-                <boxGeometry args={[0.4, 0.08, 4.0]} />
-                <meshStandardMaterial color="#16a34a" />
-              </mesh>
-            ))}
-          </group>
-        </group>
-      ))}
+      {/* 7. FULL STYLIZED VILLAGE FORESTS & TREES */}
+      <VillageForests />
 
       {/* 8. Bangladeshi Fishing Boats (Nao) along Padma River */}
       {[
