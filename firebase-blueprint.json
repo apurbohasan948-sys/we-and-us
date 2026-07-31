@@ -1,0 +1,106 @@
+{
+  "entities": {
+    "environment": {
+      "description": "Global environmental configuration shared by all connected visitors",
+      "properties": {
+        "isAutoTime": {
+          "type": "boolean"
+        },
+        "isRaining": {
+          "type": "boolean"
+        },
+        "quality": {
+          "type": "string"
+        },
+        "soundEnabled": {
+          "type": "boolean"
+        },
+        "timeOfDay": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "timeOfDay",
+        "isRaining"
+      ],
+      "title": "Environment Settings",
+      "type": "object"
+    },
+    "memories": {
+      "description": "In-world memory items containing media, stories, tags and location coordinates",
+      "properties": {
+        "album": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "number"
+        },
+        "date": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "isFavorite": {
+          "type": "boolean"
+        },
+        "locationId": {
+          "type": "string"
+        },
+        "locationName": {
+          "type": "string"
+        },
+        "media": {
+          "type": "array"
+        },
+        "story": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array"
+        },
+        "title": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "locationId",
+        "story"
+      ],
+      "title": "Memories",
+      "type": "object"
+    },
+    "music": {
+      "description": "Global background music track and playlist configuration",
+      "properties": {
+        "activeTrackTitle": {
+          "type": "string"
+        },
+        "activeTrackUrl": {
+          "type": "string"
+        },
+        "isPlaying": {
+          "type": "boolean"
+        },
+        "playlist": {
+          "type": "array"
+        },
+        "volume": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "activeTrackUrl",
+        "activeTrackTitle"
+      ],
+      "title": "Music Configuration",
+      "type": "object"
+    }
+  },
+  "schemaVersion": "1.0"
+}
