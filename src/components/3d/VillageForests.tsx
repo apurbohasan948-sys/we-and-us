@@ -1,4 +1,6 @@
 import React, { useMemo } from 'react';
+import * as THREE from 'three';
+import { ChunkStreamingZone } from './ChunkStreamingZone';
 import {
   MangoTree,
   JackfruitTree,
@@ -9,19 +11,40 @@ import {
   RainTree,
 } from './StylizedTrees';
 
-export const VillageForests: React.FC = () => {
+interface VillageForestsProps {
+  playerPos: THREE.Vector3;
+}
+
+export const VillageForests: React.FC<VillageForestsProps> = ({ playerPos }) => {
   // 1. Roadside Lined Trees along the Main Highway (x = -8 and x = 8)
-  const highwayTrees = useMemo(() => {
+  const highwayTreesNorth = useMemo(() => {
     const list: { pos: [number, number, number]; scale: number; type: 'mango' | 'rain' | 'coconut'; rot: number }[] = [];
-    for (let z = -120; z <= 120; z += 18) {
-      // Left side of highway
+    for (let z = -140; z <= 0; z += 18) {
       list.push({
         pos: [-8.5, 0, z],
         scale: 0.95 + (Math.abs(z) % 3) * 0.15,
         type: z % 36 === 0 ? 'rain' : z % 18 === 0 ? 'mango' : 'coconut',
         rot: (z % 7) * 0.5,
       });
-      // Right side of highway
+      list.push({
+        pos: [8.5, 0, z + 6],
+        scale: 0.9 + (Math.abs(z) % 4) * 0.12,
+        type: z % 27 === 0 ? 'rain' : 'mango',
+        rot: (z % 5) * 0.7,
+      });
+    }
+    return list;
+  }, []);
+
+  const highwayTreesSouth = useMemo(() => {
+    const list: { pos: [number, number, number]; scale: number; type: 'mango' | 'rain' | 'coconut'; rot: number }[] = [];
+    for (let z = 18; z <= 140; z += 18) {
+      list.push({
+        pos: [-8.5, 0, z],
+        scale: 0.95 + (Math.abs(z) % 3) * 0.15,
+        type: z % 36 === 0 ? 'rain' : z % 18 === 0 ? 'mango' : 'coconut',
+        rot: (z % 7) * 0.5,
+      });
       list.push({
         pos: [8.5, 0, z + 6],
         scale: 0.9 + (Math.abs(z) % 4) * 0.12,
@@ -35,15 +58,13 @@ export const VillageForests: React.FC = () => {
   // 2. Riverside Dense Trees along Padma River (x = -110 to -72)
   const riverTrees = useMemo(() => {
     const list: { pos: [number, number, number]; scale: number; type: 'bamboo' | 'coconut' | 'mango' | 'jackfruit'; rot: number }[] = [];
-    for (let z = -110; z <= 110; z += 16) {
-      // West Bank
+    for (let z = -130; z <= 130; z += 16) {
       list.push({
         pos: [-108, 0, z],
         scale: 1.0 + (Math.abs(z) % 3) * 0.15,
         type: z % 32 === 0 ? 'bamboo' : 'coconut',
         rot: (z % 6) * 0.4,
       });
-      // East Bank
       list.push({
         pos: [-74, 0, z + 8],
         scale: 0.95 + (Math.abs(z) % 2) * 0.2,
@@ -92,70 +113,94 @@ export const VillageForests: React.FC = () => {
 
   return (
     <group>
-      {/* 🌟 LANDMARK BANYAN TREES (Bot Tala with Benches) */}
-      {/* Central Village Bot Tala Landmark */}
-      <BanyanTree position={[0, 0, 0]} scale={1.25} rotationY={0.2} />
+      {/* 🌟 LANDMARK BANYAN TREES */}
+      <ChunkStreamingZone center={[0, 0]} activeRadius={190} playerPos={playerPos}>
+        <BanyanTree position={[0, 0, 0]} scale={1.25} rotationY={0.2} />
+      </ChunkStreamingZone>
 
-      {/* Paddy Village Bot Tala */}
-      <BanyanTree position={[-25, 0, -82]} scale={1.1} rotationY={1.1} />
+      <ChunkStreamingZone center={[-25, -82]} activeRadius={190} playerPos={playerPos}>
+        <BanyanTree position={[-25, 0, -82]} scale={1.1} rotationY={1.1} />
+      </ChunkStreamingZone>
 
-      {/* Srimangal Lake Bot Tala */}
-      <BanyanTree position={[92, 0, 48]} scale={1.15} rotationY={-0.6} />
+      <ChunkStreamingZone center={[92, 48]} activeRadius={190} playerPos={playerPos}>
+        <BanyanTree position={[92, 0, 48]} scale={1.15} rotationY={-0.6} />
+      </ChunkStreamingZone>
 
-      {/* 🛣️ Highway Lined Trees */}
-      {highwayTrees.map((t, idx) => (
-        <React.Fragment key={`hw_tree_${idx}`}>
-          {t.type === 'mango' && <MangoTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
-          {t.type === 'rain' && <RainTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
-          {t.type === 'coconut' && <CoconutPalmTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
-        </React.Fragment>
-      ))}
+      {/* 🛣️ Highway North Trees Zone */}
+      <ChunkStreamingZone center={[0, -70]} activeRadius={175} playerPos={playerPos}>
+        {highwayTreesNorth.map((t, idx) => (
+          <React.Fragment key={`hw_n_${idx}`}>
+            {t.type === 'mango' && <MangoTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
+            {t.type === 'rain' && <RainTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
+            {t.type === 'coconut' && <CoconutPalmTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
+          </React.Fragment>
+        ))}
+      </ChunkStreamingZone>
 
-      {/* 🐟 Riverside Dense Trees */}
-      {riverTrees.map((t, idx) => (
-        <React.Fragment key={`riv_tree_${idx}`}>
-          {t.type === 'mango' && <MangoTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
-          {t.type === 'jackfruit' && <JackfruitTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
-          {t.type === 'coconut' && <CoconutPalmTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
-          {t.type === 'bamboo' && <BambooCluster position={t.pos} scale={t.scale} rotationY={t.rot} />}
-        </React.Fragment>
-      ))}
+      {/* 🛣️ Highway South Trees Zone */}
+      <ChunkStreamingZone center={[0, 70]} activeRadius={175} playerPos={playerPos}>
+        {highwayTreesSouth.map((t, idx) => (
+          <React.Fragment key={`hw_s_${idx}`}>
+            {t.type === 'mango' && <MangoTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
+            {t.type === 'rain' && <RainTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
+            {t.type === 'coconut' && <CoconutPalmTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
+          </React.Fragment>
+        ))}
+      </ChunkStreamingZone>
 
-      {/* 🌾 Paddy Village Trees */}
-      {paddyVillageTrees.map((t, idx) => (
-        <React.Fragment key={`pad_tree_${idx}`}>
-          {t.type === 'mango' && <MangoTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
-          {t.type === 'jackfruit' && <JackfruitTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
-          {t.type === 'coconut' && <CoconutPalmTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
-          {t.type === 'banana' && <BananaTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
-          {t.type === 'bamboo' && <BambooCluster position={t.pos} scale={t.scale} rotationY={t.rot} />}
-          {t.type === 'rain' && <RainTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
-        </React.Fragment>
-      ))}
+      {/* 🐟 Riverside Dense Trees Zone */}
+      <ChunkStreamingZone center={[-90, 0]} activeRadius={185} playerPos={playerPos}>
+        {riverTrees.map((t, idx) => (
+          <React.Fragment key={`riv_${idx}`}>
+            {t.type === 'mango' && <MangoTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
+            {t.type === 'jackfruit' && <JackfruitTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
+            {t.type === 'coconut' && <CoconutPalmTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
+            {t.type === 'bamboo' && <BambooCluster position={t.pos} scale={t.scale} rotationY={t.rot} />}
+          </React.Fragment>
+        ))}
+      </ChunkStreamingZone>
 
-      {/* 🍵 Srimangal Trees */}
-      {srimangalTrees.map((t, idx) => (
-        <React.Fragment key={`sri_tree_${idx}`}>
-          {t.type === 'mango' && <MangoTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
-          {t.type === 'jackfruit' && <JackfruitTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
-          {t.type === 'coconut' && <CoconutPalmTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
-          {t.type === 'banana' && <BananaTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
-          {t.type === 'bamboo' && <BambooCluster position={t.pos} scale={t.scale} rotationY={t.rot} />}
-          {t.type === 'rain' && <RainTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
-        </React.Fragment>
-      ))}
+      {/* 🌾 Paddy Village Trees Zone */}
+      <ChunkStreamingZone center={[-35, -85]} activeRadius={175} playerPos={playerPos}>
+        {paddyVillageTrees.map((t, idx) => (
+          <React.Fragment key={`pad_${idx}`}>
+            {t.type === 'mango' && <MangoTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
+            {t.type === 'jackfruit' && <JackfruitTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
+            {t.type === 'coconut' && <CoconutPalmTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
+            {t.type === 'banana' && <BananaTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
+            {t.type === 'bamboo' && <BambooCluster position={t.pos} scale={t.scale} rotationY={t.rot} />}
+            {t.type === 'rain' && <RainTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
+          </React.Fragment>
+        ))}
+      </ChunkStreamingZone>
 
-      {/* 🏡 Central Village Trees */}
-      {centralTrees.map((t, idx) => (
-        <React.Fragment key={`cen_tree_${idx}`}>
-          {t.type === 'mango' && <MangoTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
-          {t.type === 'jackfruit' && <JackfruitTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
-          {t.type === 'coconut' && <CoconutPalmTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
-          {t.type === 'banana' && <BananaTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
-          {t.type === 'bamboo' && <BambooCluster position={t.pos} scale={t.scale} rotationY={t.rot} />}
-          {t.type === 'rain' && <RainTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
-        </React.Fragment>
-      ))}
+      {/* 🍵 Srimangal Trees Zone */}
+      <ChunkStreamingZone center={[85, 45]} activeRadius={180} playerPos={playerPos}>
+        {srimangalTrees.map((t, idx) => (
+          <React.Fragment key={`sri_${idx}`}>
+            {t.type === 'mango' && <MangoTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
+            {t.type === 'jackfruit' && <JackfruitTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
+            {t.type === 'coconut' && <CoconutPalmTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
+            {t.type === 'banana' && <BananaTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
+            {t.type === 'bamboo' && <BambooCluster position={t.pos} scale={t.scale} rotationY={t.rot} />}
+            {t.type === 'rain' && <RainTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
+          </React.Fragment>
+        ))}
+      </ChunkStreamingZone>
+
+      {/* 🏡 Central Village Trees Zone */}
+      <ChunkStreamingZone center={[0, 0]} activeRadius={175} playerPos={playerPos}>
+        {centralTrees.map((t, idx) => (
+          <React.Fragment key={`cen_${idx}`}>
+            {t.type === 'mango' && <MangoTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
+            {t.type === 'jackfruit' && <JackfruitTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
+            {t.type === 'coconut' && <CoconutPalmTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
+            {t.type === 'banana' && <BananaTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
+            {t.type === 'bamboo' && <BambooCluster position={t.pos} scale={t.scale} rotationY={t.rot} />}
+            {t.type === 'rain' && <RainTree position={t.pos} scale={t.scale} rotationY={t.rot} />}
+          </React.Fragment>
+        ))}
+      </ChunkStreamingZone>
     </group>
   );
 };

@@ -82,17 +82,6 @@ export const TerrainAndRiver: React.FC<TerrainAndRiverProps> = ({
     return matrices;
   }, []);
 
-  // 🌴 Instanced Coconut & Date Trees
-  const palmTreeInstances = useMemo(() => {
-    const positions: [number, number, number][] = [
-      [-95, 0, 50], [-70, 0, 90], [-60, 0, 40], [-85, 0, 95],
-      [-30, 0, -100], [-5, 0, -110], [10, 0, -70], [-40, 0, -60],
-      [70, 0, 10], [110, 0, 15], [80, 0, 85], [105, 0, 90],
-      [0, 0, 20], [-20, 0, 30], [25, 0, -20], [-10, 0, -30],
-    ];
-    return positions;
-  }, []);
-
   return (
     <group>
       {/* 1. Expansive 280x280 Terrestrial Open World Ground */}
@@ -101,7 +90,7 @@ export const TerrainAndRiver: React.FC<TerrainAndRiverProps> = ({
         <meshStandardMaterial color="#365d2c" roughness={0.88} metalness={0.04} />
       </mesh>
 
-      {/* 2. Meandering Padma River (South-West Region to Central Lake) */}
+      {/* 2. Meandering Padma River */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-90, 0.01, 40]}>
         <planeGeometry args={[28, 200]} />
         <meshStandardMaterial
@@ -114,7 +103,7 @@ export const TerrainAndRiver: React.FC<TerrainAndRiverProps> = ({
         />
       </mesh>
 
-      {/* 3. Lotus Lake / Shapla Dighi in Srimangal Region @ [85, 0.02, 65] */}
+      {/* 3. Lotus Lake / Shapla Dighi in Srimangal Region */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[85, 0.02, 65]}>
         <circleGeometry args={[22, 32]} />
         <meshStandardMaterial
@@ -144,7 +133,7 @@ export const TerrainAndRiver: React.FC<TerrainAndRiverProps> = ({
       ))}
 
       {/* 4. REALISTIC BANGLADESHI ROADS NETWORK */}
-      {/* 🛣️ Main Asphalt Pitch Highway connecting River Bazaar to Srimangal */}
+      {/* 🛣️ Main Asphalt Pitch Highway */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 20]}>
         <planeGeometry args={[10, 260]} />
         <meshStandardMaterial color="#334155" roughness={0.9} />
@@ -155,7 +144,7 @@ export const TerrainAndRiver: React.FC<TerrainAndRiverProps> = ({
         <meshStandardMaterial color="#facc15" />
       </mesh>
 
-      {/* 🧱 Herringbone Red Brick Road branching to Paddy Village */}
+      {/* 🧱 Herringbone Red Brick Road */}
       <mesh rotation={[-Math.PI / 2, 0, Math.PI / 2]} position={[-45, 0.018, -45]}>
         <planeGeometry args={[8, 140]} />
         <meshStandardMaterial color="#b45309" roughness={0.85} />
@@ -172,13 +161,12 @@ export const TerrainAndRiver: React.FC<TerrainAndRiverProps> = ({
       </mesh>
 
       {/* 5. BRIDGES & CULVERTS */}
-      {/* Concrete Highway Bridge over Padma River @ [-90, 0.5, 20] */}
+      {/* Concrete Highway Bridge over Padma River */}
       <group position={[-90, 0.5, 20]}>
         <mesh position={[0, 0.3, 0]}>
           <boxGeometry args={[32, 0.8, 10]} />
           <meshStandardMaterial color="#64748b" />
         </mesh>
-        {/* Railings */}
         <mesh position={[0, 1.2, 4.8]}>
           <boxGeometry args={[32, 1.0, 0.3]} />
           <meshStandardMaterial color="#94a3b8" />
@@ -189,7 +177,7 @@ export const TerrainAndRiver: React.FC<TerrainAndRiverProps> = ({
         </mesh>
       </group>
 
-      {/* Bamboo Sanko Footbridge @ [68, 0.4, 65] */}
+      {/* Bamboo Sanko Footbridge */}
       <group position={[68, 0.4, 65]}>
         {[-1.2, -0.6, 0, 0.6, 1.2].map((offset, i) => (
           <mesh key={i} position={[0, 0, offset]} rotation={[0, 0, Math.PI / 2]}>
@@ -197,7 +185,6 @@ export const TerrainAndRiver: React.FC<TerrainAndRiverProps> = ({
             <meshStandardMaterial color="#a16207" roughness={0.9} />
           </mesh>
         ))}
-        {/* Support Stilts */}
         <mesh position={[-4, -1.0, 0]}>
           <cylinderGeometry args={[0.18, 0.18, 2.5]} />
           <meshStandardMaterial color="#78350f" />
@@ -221,7 +208,7 @@ export const TerrainAndRiver: React.FC<TerrainAndRiverProps> = ({
         <meshStandardMaterial color="#84cc16" roughness={0.7} />
       </instancedMesh>
 
-      {/* Mustard Fields (Yellow Flowers) */}
+      {/* Mustard Fields */}
       <instancedMesh
         args={[undefined, undefined, mustardInstances.length]}
         onUpdate={(self) => {
@@ -246,9 +233,9 @@ export const TerrainAndRiver: React.FC<TerrainAndRiverProps> = ({
       </instancedMesh>
 
       {/* 7. FULL STYLIZED VILLAGE FORESTS & TREES */}
-      <VillageForests />
+      <VillageForests playerPos={playerPos} />
 
-      {/* 8. Bangladeshi Fishing Boats (Nao) along Padma River */}
+      {/* 8. Bangladeshi Fishing Boats along Padma River */}
       {[
         [-92, 0.2, 85, 0.2],
         [-84, 0.2, 35, -0.5],
@@ -304,10 +291,10 @@ export const TerrainAndRiver: React.FC<TerrainAndRiverProps> = ({
         );
       })}
 
-      {/* 10. REALISTIC DYNAMIC HORIZON & DISTANT WORLD (Infinite Landscape) */}
+      {/* 10. REALISTIC DYNAMIC HORIZON & DISTANT WORLD */}
       <DistantWorldHorizon timeOfDay={timeOfDay} />
 
-      {/* 11. PHYSICALLY BELIEVABLE LIGHTING FIXTURES (Street Lamps, Lanterns, Shop Bulbs) */}
+      {/* 11. PHYSICALLY BELIEVABLE LIGHTING FIXTURES */}
       <RealisticLightingFixtures playerPos={playerPos} timeOfDay={timeOfDay} />
     </group>
   );
