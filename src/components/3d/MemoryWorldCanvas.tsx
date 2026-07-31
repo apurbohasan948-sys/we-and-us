@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Canvas } from '@react-three/fiber';
+import React, { useState, useEffect, Component, ErrorInfo, ReactNode } from 'react';
+import { Canvas, useThree } from '@react-three/fiber';
 import { AdaptiveDpr, AdaptiveEvents } from '@react-three/drei';
 import * as THREE from 'three';
 import { LocationConfig, Memory, EnvironmentSettings, BenchConfig } from '../../types';
@@ -9,6 +9,88 @@ import { VillageBuildings } from './VillageBuildings';
 import { AnimatedFauna } from './AnimatedFauna';
 import { PlayerCharacter } from './PlayerCharacter';
 import { MemoryTrail3D } from './MemoryTrail3D';
+import { RefreshCw, AlertTriangle } from 'lucide-react';
+
+interface ErrorBoundaryProps {
+  children: ReactNode;
+  onReset?: () => void;
+}
+
+interface ErrorBoundaryState {
+  hasError: boolean;
+  error: Error | null;
+}
+
+class WebGLErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
+  public state: ErrorBoundaryState = {
+    hasError: false,
+    error: null,
+  };
+
+  public static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+    return { hasError: true, error };
+  }
+
+  public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    console.error('WebGL Rendering Error:', error, errorInfo);
+  }
+
+  public render() {
+    if (this.state.hasError) {
+      return (
+        <div className="w-full h-full min-h-[400px] bg-slate-950 flex flex-col items-center justify-center p-6 text-center text-white">
+          <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-400 mb-4 animate-bounce">
+            <AlertTriangle className="w-10 h-10" />
+          </div>
+          <h3 className="text-xl font-bold text-amber-200 mb-2">3D Graphic Engine Reload (3D রিলোড)</h3>
+          <p className="text-sm text-slate-300 max-w-md mb-6 leading-relaxed">
+            The 3D environment was paused to save graphics memory. Click below to reload the village world.
+          </p>
+          <button
+            onClick={() => {
+              this.setState({ hasError: false, error: null });
+              if (this.props.onReset) this.props.onReset();
+            }}
+            className="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold flex items-center gap-2 transition shadow-lg shadow-amber-500/20 active:scale-95"
+          >
+            <RefreshCw className="w-4 h-4" />
+            <span>Reload 3D World / গ্রাম পুনরায় লোড করুন</span>
+          </button>
+        </div>
+      );
+    }
+
+    return this.props.children;
+  }
+}
+
+const WebGLContextHandler: React.FC = () => {
+  const { gl } = useThree();
+
+  useEffect(() => {
+    const canvasEl = gl.domElement;
+    if (!canvasEl) return;
+
+    const handleContextLost = (e: Event) => {
+      e.preventDefault();
+      console.warn('WebGL Context Lost. Preventing default and scheduling restore...');
+    };
+
+    const handleContextRestored = () => {
+      console.info('WebGL Context Restored successfully.');
+    };
+
+    canvasEl.addEventListener('webglcontextlost', handleContextLost, false);
+    canvasEl.addEventListener('webglcontextrestored', handleContextRestored, false);
+
+    return () => {
+      canvasEl.removeEventListener('webglcontextlost', handleContextLost);
+      canvasEl.removeEventListener('webglcontextrestored', handleContextRestored);
+    };
+  }, [gl]);
+
+  return null;
+};
 
 interface MemoryWorldCanvasProps {
   memories: Memory[];
@@ -61,28 +143,30 @@ export const MemoryWorldCanvas: React.FC<MemoryWorldCanvasProps> = ({
 
   return (
     <div className="w-full h-full relative select-none">
-      <Canvas
-        shadows={isShadowEnabled}
-        dpr={
-          envSettings.quality === 'low'
-            ? [0.8, 1]
-            : [1, Math.min(1.5, typeof window !== 'undefined' ? window.devicePixelRatio : 1)]
-        }
-        performance={{ min: 0.5 }}
-        gl={{
-          powerPreference: 'high-performance',
-          antialias: envSettings.quality !== 'low',
-          alpha: false,
-          stencil: false,
-          depth: true,
-          precision: envSettings.quality === 'low' ? 'lowp' : 'mediump',
-        }}
-        camera={{ position: [0, 8, 12], fov: 72, near: 0.4, far: 280 }}
-        onClick={handleGroundClick}
-        className="w-full h-full cursor-pointer"
-      >
-        <AdaptiveDpr pixelated />
-        <AdaptiveEvents />
+      <WebGLErrorBoundary>
+        <Canvas
+          shadows={isShadowEnabled}
+          dpr={
+            envSettings.quality === 'low'
+              ? [0.8, 1]
+              : [1, Math.min(1.5, typeof window !== 'undefined' ? window.devicePixelRatio : 1)]
+          }
+          performance={{ min: 0.5 }}
+          gl={{
+            powerPreference: 'high-performance',
+            antialias: envSettings.quality !== 'low',
+            alpha: false,
+            stencil: false,
+            depth: true,
+            precision: envSettings.quality === 'low' ? 'lowp' : 'mediump',
+          }}
+          camera={{ position: [0, 8, 12], fov: 72, near: 0.4, far: 280 }}
+          onClick={handleGroundClick}
+          className="w-full h-full cursor-pointer"
+        >
+          <WebGLContextHandler />
+          <AdaptiveDpr pixelated />
+          <AdaptiveEvents />
 
         {/* Dynamic Environment, Sky & Weather */}
         <EnvironmentScene
@@ -123,6 +207,7 @@ export const MemoryWorldCanvas: React.FC<MemoryWorldCanvasProps> = ({
           onStandUp={() => handleSelectBench(null)}
         />
       </Canvas>
+      </WebGLErrorBoundary>
     </div>
   );
 };

@@ -37,6 +37,8 @@ function createFallbackTexture(text: string): THREE.CanvasTexture {
   return new THREE.CanvasTexture(canvas);
 }
 
+const _tempScaleVec = new THREE.Vector3();
+
 export const PhotoFrame3D: React.FC<PhotoFrame3DProps> = ({
   memory,
   position,
@@ -113,7 +115,8 @@ export const PhotoFrame3D: React.FC<PhotoFrame3DProps> = ({
 
     const isFocused = currentlyNear || hovered;
     const targetScale = isFocused ? scale * 1.25 : scale;
-    groupRef.current.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), Math.min(1, delta * 8));
+    _tempScaleVec.set(targetScale, targetScale, targetScale);
+    groupRef.current.scale.lerp(_tempScaleVec, Math.min(1, delta * 8));
 
     if (frameStyle === 'hanging') {
       const t = state.clock.getElapsedTime();
