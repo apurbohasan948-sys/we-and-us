@@ -24,6 +24,13 @@ const _lookTarget = new THREE.Vector3();
 const _lastReportedPos = new THREE.Vector3(Infinity, Infinity, Infinity);
 const _raycaster = new THREE.Raycaster();
 
+function lerpAngle(from: number, to: number, t: number): number {
+  let diff = (to - from) % (Math.PI * 2);
+  if (diff < -Math.PI) diff += Math.PI * 2;
+  if (diff > Math.PI) diff -= Math.PI * 2;
+  return from + diff * t;
+}
+
 export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
   onPositionUpdate,
   onMovementChange,
@@ -146,26 +153,9 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
   useFrame((state, delta) => {
     if (!groupRef.current) return;
 
+    // Modern 3rd-Person Spring Arm Camera & Character Alignment
     const clampedDelta = Math.min(delta, 0.1);
-    let moveX = 0;
-    let moveZ = 0;
     const speed = 8.5 * clampedDelta;
-
-    // 1. Keyboard Controls
-    if (keysPressed.current['w'] || keysPressed.current['arrowup']) moveZ -= 1;
-    if (keysPressed.current['s'] || keysPressed.current['arrowdown']) moveZ += 1;
-    if (keysPressed.current['a'] || keysPressed.current['arrowleft']) moveX -= 1;
-    if (keysPressed.current['d'] || keysPressed.current['arrowright']) moveX += 1;
-
-    // 2. Joystick Controls
-    if (joystickInput && (Math.abs(joystickInput.x) > 0.1 || Math.abs(joystickInput.y) > 0.1)) {
-      moveX = joystickInput.x;
-      moveZ = -joystickInput.y;
-      targetDestination.current = null;
-      if (activeBench && onStandUp) {
-        onStandUp();
-      }
-    }
 
     let isMoving = false;
     _currentPos.copy(groupRef.current.position);
@@ -176,7 +166,8 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
       benchPos.y = 0.4;
       _currentPos.lerp(benchPos, clampedDelta * 6);
       targetRotationY.current = activeBench.rotation;
-      targetCamDist.current = 5.2;
+      camYaw.current = THREE.MathUtils.lerp(camYaw.current, activeBench.rotation, clampedDelta * 4);
+      targetCamDist.current = 4.8;
 
       // Leg sitting position
       if (leftLegRef.current && rightLegRef.current) {
@@ -184,24 +175,50 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
         rightLegRef.current.rotation.x = THREE.MathUtils.lerp(rightLegRef.current.rotation.x, -Math.PI / 2.2, clampedDelta * 10);
       }
     } else {
-      targetCamDist.current = 7.5;
+      targetCamDist.current = 4.8;
 
-      if (moveX !== 0 || moveZ !== 0) {
-        // Camera-oriented movement
-        const cosY = Math.cos(camYaw.current);
+      let moveFwd = 0;
+      let turnDir = 0;
+
+      // 1. Keyboard Controls (A/D or Left/Right rotate camera & character; W/S move forward/backward)
+      if (keysPressed.current['w'] || keysPressed.current['arrowup']) moveFwd += 1;
+      if (keysPressed.current['s'] || keysPressed.current['arrowdown']) moveFwd -= 0.5; // slow back-step
+      if (keysPressed.current['a'] || keysPressed.current['arrowleft']) turnDir += 1;
+      if (keysPressed.current['d'] || keysPressed.current['arrowright']) turnDir -= 1;
+
+      // 2. Joystick Controls
+      if (joystickInput && (Math.abs(joystickInput.x) > 0.1 || Math.abs(joystickInput.y) > 0.1)) {
+        moveFwd = joystickInput.y; // Positive Y is forward
+        turnDir = -joystickInput.x; // Turn left/right
+        targetDestination.current = null;
+        if (activeBench && onStandUp) {
+          onStandUp();
+        }
+      }
+
+      // Update camera yaw from keyboard / joystick turning
+      if (turnDir !== 0) {
+        camYaw.current += turnDir * 2.2 * clampedDelta;
+      }
+
+      // Character always faces camera look direction
+      targetRotationY.current = camYaw.current;
+
+      // Move in camera forward direction
+      if (moveFwd !== 0) {
         const sinY = Math.sin(camYaw.current);
+        const cosY = Math.cos(camYaw.current);
 
-        const worldMoveX = moveX * cosY + moveZ * sinY;
-        const worldMoveZ = -moveX * sinY + moveZ * cosY;
+        const worldMoveX = sinY * moveFwd * speed;
+        const worldMoveZ = cosY * moveFwd * speed;
 
-        _moveVec.set(worldMoveX, 0, worldMoveZ).normalize().multiplyScalar(speed);
+        _moveVec.set(worldMoveX, 0, worldMoveZ);
         _currentPos.add(_moveVec);
 
         // Clamp player within massive open-world boundary [-125, 125]
         _currentPos.x = THREE.MathUtils.clamp(_currentPos.x, -125, 125);
         _currentPos.z = THREE.MathUtils.clamp(_currentPos.z, -125, 125);
 
-        targetRotationY.current = Math.atan2(worldMoveX, worldMoveZ);
         isMoving = true;
       } else if (targetDestination.current) {
         _dir.copy(targetDestination.current).sub(_currentPos);
@@ -212,6 +229,8 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
           _dir.normalize().multiplyScalar(Math.min(speed, dist));
           _currentPos.add(_dir);
           targetRotationY.current = Math.atan2(_dir.x, _dir.z);
+          // Smoothly align camera behind player when click-moving
+          camYaw.current = lerpAngle(camYaw.current, targetRotationY.current, clampedDelta * 4);
           isMoving = true;
         } else {
           targetDestination.current = null;
@@ -223,7 +242,7 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
       isWalking.current = isMoving;
       const t = state.clock.getElapsedTime();
       if (isMoving) {
-        groupRef.current.position.y = Math.abs(Math.sin(t * 14)) * 0.12;
+        groupRef.current.position.y = Math.abs(Math.sin(t * 14)) * 0.10;
         if (leftLegRef.current && rightLegRef.current) {
           leftLegRef.current.rotation.x = Math.sin(t * 14) * 0.65;
           rightLegRef.current.rotation.x = -Math.sin(t * 14) * 0.65;
@@ -250,12 +269,11 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
       }
     }
 
-    // Smooth character rotation lerp & turning tilt
-    const prevRotY = rotationY.current;
-    rotationY.current = THREE.MathUtils.lerp(rotationY.current, targetRotationY.current, clampedDelta * 12);
-    const rotDelta = rotationY.current - prevRotY;
-    const targetTilt = isMoving ? THREE.MathUtils.clamp(-rotDelta * 8, -0.2, 0.2) : 0;
-    tiltZ.current = THREE.MathUtils.lerp(tiltZ.current, targetTilt, clampedDelta * 10);
+    // Smooth character rotation interpolation (Rotation Smoothing = 0.15)
+    rotationY.current = lerpAngle(rotationY.current, targetRotationY.current, 0.15);
+    const rotDelta = targetRotationY.current - rotationY.current;
+    const targetTilt = isMoving ? THREE.MathUtils.clamp(-rotDelta * 4, -0.15, 0.15) : 0;
+    tiltZ.current = THREE.MathUtils.lerp(tiltZ.current, targetTilt, clampedDelta * 8);
 
     groupRef.current.position.copy(_currentPos);
     groupRef.current.rotation.y = rotationY.current;
@@ -263,22 +281,24 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
       meshGroupRef.current.rotation.z = tiltZ.current;
     }
 
-    // Modern Third-Person Orbit Follow Camera with Collision Avoidance
-    const headPos = _lookTarget.copy(_currentPos).add(new THREE.Vector3(0, 1.4, 0));
+    // Spring Arm Camera (Camera Height ~2.2m, Camera Distance 4.8m behind player)
+    const lookAtHeight = 1.3;
+    const headPos = _lookTarget.copy(_currentPos).add(new THREE.Vector3(0, lookAtHeight, 0));
 
     const yaw = camYaw.current;
     const pitch = camPitch.current;
     const dist = targetCamDist.current;
 
+    // Fixed distance behind character
     _camOffset.set(
-      Math.sin(yaw) * Math.cos(pitch) * dist,
-      Math.sin(pitch) * dist,
-      Math.cos(yaw) * Math.cos(pitch) * dist
+      -Math.sin(yaw) * Math.cos(pitch) * dist,
+      Math.sin(pitch) * dist + 0.9, // elevated to ~2.2m total camera height
+      -Math.cos(yaw) * Math.cos(pitch) * dist
     );
 
     const idealCamPos = headPos.clone().add(_camOffset);
 
-    // Collision raycasting from player head to camera ideal position
+    // Collision raycasting from player head to camera ideal position (Spring Arm)
     _camRayDir.copy(idealCamPos).sub(headPos);
     const maxRayDist = _camRayDir.length();
     _camRayDir.normalize();
@@ -290,17 +310,16 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
     let finalDist = maxRayDist;
     for (let hit of intersects) {
       if (hit.object && hit.object !== groupRef.current && !hit.object.userData?.isCharacter && hit.object.type === 'Mesh') {
-        if (hit.distance > 0.6 && hit.distance < finalDist) {
-          finalDist = hit.distance - 0.4;
+        if (hit.distance > 0.8 && hit.distance < finalDist) {
+          finalDist = hit.distance - 0.3;
         }
       }
     }
 
     const finalCamPos = headPos.clone().add(_camRayDir.clone().multiplyScalar(finalDist));
 
-    // Framerate-independent camera lerp smoothing
-    const lerpFactor = 1 - Math.exp(-10 * clampedDelta);
-    camera.position.lerp(finalCamPos, lerpFactor);
+    // Damping factor 0.12 smooth camera interpolation
+    camera.position.lerp(finalCamPos, 0.12);
     camera.lookAt(headPos);
 
     if (_currentPos.distanceToSquared(_lastReportedPos) > 0.0625) {
