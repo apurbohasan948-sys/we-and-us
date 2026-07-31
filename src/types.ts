@@ -1,12 +1,7 @@
 export type LocationType =
-  | 'river_village'
-  | 'paddy_village'
-  | 'flower_village'
-  | 'bamboo_village'
-  | 'forest_village'
-  | 'lake_village'
-  | 'hill_village'
-  | 'farm_village';
+  | 'river_bazaar_village'   // Padma Riverbank & Fishing Bazaar
+  | 'shonali_paddy_village'  // Shonali Dhan & Mustard Plains
+  | 'srimangal_tea_village'; // Srimangal Hill & Bamboo Thickets
 
 export interface LocationConfig {
   id: LocationType;
@@ -16,6 +11,7 @@ export interface LocationConfig {
   position: [number, number, number]; // [x, y, z] in 3D world
   color: string;
   description: string;
+  villageZone: string;
 }
 
 export interface MemoryMedia {
@@ -58,6 +54,8 @@ export interface EnvironmentSettings {
   musicVolume: number; // 0 to 1
   sfxVolume: number; // 0 to 1
   quality: QualityLevel;
+  timeSpeed?: number;
+  isAutoTime?: boolean;
 }
 
 export type ViewMode = '3d' | 'timeline' | 'map' | 'albums';

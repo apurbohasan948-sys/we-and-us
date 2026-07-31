@@ -51,9 +51,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // Form State for creating/editing memory
   const [editingMemoryId, setEditingMemoryId] = useState<string | null>(null);
   const [formTitle, setFormTitle] = useState('');
-  const [formLocationId, setFormLocationId] = useState<LocationType>('home');
+  const [formLocationId, setFormLocationId] = useState<LocationType>('river_bazaar_village');
   const [formDate, setFormDate] = useState(new Date().toISOString().split('T')[0]);
-  const [formLocationName, setFormLocationName] = useState('Maplewood Homestead');
+  const [formLocationName, setFormLocationName] = useState('Padma River & Fishing Bazaar');
   const [formAlbum, setFormAlbum] = useState('General');
   const [formStory, setFormStory] = useState('');
   const [formTags, setFormTags] = useState('');
@@ -75,9 +75,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const handleOpenAddForm = () => {
     setEditingMemoryId(null);
     setFormTitle('');
-    setFormLocationId('home');
+    setFormLocationId('river_bazaar_village');
     setFormDate(new Date().toISOString().split('T')[0]);
-    setFormLocationName('Maplewood Homestead');
+    setFormLocationName('Padma River & Fishing Bazaar');
     setFormAlbum('Childhood & Family');
     setFormStory('');
     setFormTags('family, memory');

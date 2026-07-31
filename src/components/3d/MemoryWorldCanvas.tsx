@@ -17,6 +17,7 @@ interface MemoryWorldCanvasProps {
   joystickInput?: { x: number; y: number } | null;
   teleportTarget?: THREE.Vector3 | null;
   onMovementChange?: (isMoving: boolean) => void;
+  onPositionUpdate?: (pos: THREE.Vector3) => void;
 }
 
 export const MemoryWorldCanvas: React.FC<MemoryWorldCanvasProps> = ({
@@ -27,10 +28,16 @@ export const MemoryWorldCanvas: React.FC<MemoryWorldCanvasProps> = ({
   joystickInput,
   teleportTarget,
   onMovementChange,
+  onPositionUpdate,
 }) => {
   const [playerPos, setPlayerPos] = useState<THREE.Vector3>(() => new THREE.Vector3(0, 0, 5));
   const [targetClickPos, setTargetClickPos] = useState<THREE.Vector3 | null>(null);
   const [activeBench, setActiveBench] = useState<BenchConfig | null>(null);
+
+  const handlePlayerPosUpdate = (pos: THREE.Vector3) => {
+    setPlayerPos(pos);
+    if (onPositionUpdate) onPositionUpdate(pos);
+  };
 
   const handleGroundClick = (e: any) => {
     if (e.point) {
@@ -59,7 +66,7 @@ export const MemoryWorldCanvas: React.FC<MemoryWorldCanvasProps> = ({
           depth: true,
           precision: envSettings.quality === 'low' ? 'lowp' : 'mediump',
         }}
-        camera={{ position: [0, 8, 12], fov: 72, near: 0.4, far: 140 }}
+        camera={{ position: [0, 8, 12], fov: 72, near: 0.4, far: 280 }}
         onClick={handleGroundClick}
         className="w-full h-full cursor-pointer"
       >
@@ -92,7 +99,7 @@ export const MemoryWorldCanvas: React.FC<MemoryWorldCanvasProps> = ({
 
         {/* Player Character & Follow Camera */}
         <PlayerCharacter
-          onPositionUpdate={setPlayerPos}
+          onPositionUpdate={handlePlayerPosUpdate}
           onMovementChange={onMovementChange}
           joystickInput={joystickInput}
           targetClickPos={targetClickPos}

@@ -197,9 +197,9 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
         _moveVec.set(worldMoveX, 0, worldMoveZ).normalize().multiplyScalar(speed);
         _currentPos.add(_moveVec);
 
-        // Clamp player within massive open-world boundary [-55, 55]
-        _currentPos.x = THREE.MathUtils.clamp(_currentPos.x, -58, 58);
-        _currentPos.z = THREE.MathUtils.clamp(_currentPos.z, -58, 58);
+        // Clamp player within massive open-world boundary [-125, 125]
+        _currentPos.x = THREE.MathUtils.clamp(_currentPos.x, -125, 125);
+        _currentPos.z = THREE.MathUtils.clamp(_currentPos.z, -125, 125);
 
         targetRotationY.current = Math.atan2(worldMoveX, worldMoveZ);
         isMoving = true;

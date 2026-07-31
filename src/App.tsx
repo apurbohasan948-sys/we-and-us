@@ -15,6 +15,7 @@ import { MapView } from './components/ui/MapView';
 import { AlbumsView } from './components/ui/AlbumsView';
 import { ShareModal } from './components/ui/ShareModal';
 import { LandscapePrompt } from './components/ui/LandscapePrompt';
+import { Minimap } from './components/ui/Minimap';
 
 import {
   seedInitialFirestoreData,
@@ -58,6 +59,8 @@ export default function App() {
   // Environment Settings
   const [envSettings, setEnvSettings] = useState<EnvironmentSettings>({
     timeOfDay: 'sunset',
+    weather: 'sunny',
+    season: 'autumn',
     isRaining: false,
     soundEnabled: true,
     musicVolume: 0.6,
@@ -121,6 +124,7 @@ export default function App() {
 
   // Teleport Target Vector for 3D Camera/Player
   const [teleportTarget, setTeleportTarget] = useState<THREE.Vector3 | null>(null);
+  const [playerPos, setPlayerPos] = useState<THREE.Vector3>(() => new THREE.Vector3(0, 0, 5));
 
   // Admin & Share Modals
   const [isAdminOpen, setIsAdminOpen] = useState(false);
@@ -201,7 +205,26 @@ export default function App() {
             joystickInput={joystickInput}
             teleportTarget={teleportTarget}
             onMovementChange={handleMovementChange}
+            onPositionUpdate={setPlayerPos}
           />
+
+          {/* Minimap Overlay with Fast Travel */}
+          <div
+            className={`transition-opacity duration-500 ${
+              showUI ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+            }`}
+          >
+            <Minimap
+              playerPos={playerPos}
+              locations={LOCATION_CONFIGS}
+              memories={memories}
+              onTeleportToLocation={handleTeleport}
+              onSelectMemory={(mem) => {
+                setSelectedMemory(mem);
+                setSelectedLocationId(mem.locationId);
+              }}
+            />
+          </div>
 
           {/* Mobile Joystick Controls (always accessible while walking) */}
           <MobileJoystick onMove={setJoystickInput} />

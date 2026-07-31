@@ -175,11 +175,11 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
           {/* Time of Day Toggle */}
           <div className="flex items-center bg-slate-900/80 backdrop-blur-md p-1 rounded-xl border border-white/10 shadow-xl">
             <button
-              onClick={() => handleTimeOfDayChange('day')}
+              onClick={() => handleTimeOfDayChange('noon')}
               className={`p-1.5 rounded-lg text-xs transition ${
-                envSettings.timeOfDay === 'day' ? 'bg-amber-400 text-slate-950' : 'text-slate-400 hover:text-white'
+                envSettings.timeOfDay === 'noon' ? 'bg-amber-400 text-slate-950' : 'text-slate-400 hover:text-white'
               }`}
-              title="Day Mode"
+              title="Day / Noon Mode"
             >
               <Sun className="w-3.5 h-3.5" />
             </button>
