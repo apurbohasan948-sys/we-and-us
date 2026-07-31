@@ -1,8 +1,12 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import { Memory, TimeOfDay } from '../../types';
 import { PhotoFrame3D } from './PhotoFrame3D';
 import { ChunkStreamingZone } from './ChunkStreamingZone';
+import {
+  generateWorldMemorySlots,
+  distributeMemoriesToWorldSlots,
+} from '../../data/worldMemorySlotEngine';
 
 interface VillageBuildingsProps {
   memories: Memory[];
@@ -18,16 +22,33 @@ export const VillageBuildings: React.FC<VillageBuildingsProps> = ({
   timeOfDay = 'morning',
 }) => {
   const isNight = timeOfDay === 'night' || timeOfDay === 'evening';
-  const getMemoriesByLoc = (locId: string) => memories.filter((m) => m.locationId === locId);
 
-  const riverMems = getMemoriesByLoc('river_bazaar_village');
-  const paddyMems = getMemoriesByLoc('shonali_paddy_village');
-  const teaMems = getMemoriesByLoc('srimangal_tea_village');
+  // 1. Generate 1100+ spatial anchor slots across the entire world
+  const allWorldSlots = useMemo(() => generateWorldMemorySlots(), []);
+
+  // 2. Smart Auto-Distribution: Distribute ALL memories (from 5 to 1000+) across available world slots
+  const placedMemories = useMemo(
+    () => distributeMemoriesToWorldSlots(memories, allWorldSlots),
+    [memories, allWorldSlots]
+  );
+
+  // Group placed memories by zoneCenter [x, z] for chunk streaming optimization
+  const memoryChunks = useMemo(() => {
+    const map = new Map<string, { center: [number, number]; items: typeof placedMemories }>();
+    placedMemories.forEach((item) => {
+      const key = `${item.slot.zoneCenter[0]}_${item.slot.zoneCenter[1]}`;
+      if (!map.has(key)) {
+        map.set(key, { center: item.slot.zoneCenter, items: [] });
+      }
+      map.get(key)!.items.push(item);
+    });
+    return Array.from(map.values());
+  }, [placedMemories]);
 
   return (
     <group>
       {/* ==================================================================== */}
-      {/* 🏘️ VILLAGE 1: PADMA RIVERBANK & FISHING BAZAAR @ [-85, 0, 70] */}
+      {/* 🏘️ VILLAGE 1 STRUCTURAL LANDMARKS @ [-85, 0, 70] */}
       {/* ==================================================================== */}
       <ChunkStreamingZone center={[-85, 70]} activeRadius={190} playerPos={playerPos}>
         <group position={[-85, 0, 70]}>
@@ -53,18 +74,6 @@ export const VillageBuildings: React.FC<VillageBuildingsProps> = ({
               <coneGeometry args={[1.0, 2.0, 8]} />
               <meshStandardMaterial color="#16a34a" />
             </mesh>
-
-            {riverMems[0] && (
-              <PhotoFrame3D
-                memory={riverMems[0]}
-                position={[0, 2.2, 3.05]}
-                rotation={[0, 0, 0]}
-                scale={1.05}
-                frameStyle="signboard"
-                playerPos={playerPos}
-                onSelectMemory={onSelectMemory}
-              />
-            )}
           </group>
 
           {/* Roadside Tea Stall */}
@@ -85,18 +94,6 @@ export const VillageBuildings: React.FC<VillageBuildingsProps> = ({
               <boxGeometry args={[3.8, 0.1, 0.5]} />
               <meshStandardMaterial color="#451a03" />
             </mesh>
-
-            {riverMems[1] && (
-              <PhotoFrame3D
-                memory={riverMems[1]}
-                position={[0, 1.4, 1.35]}
-                rotation={[0, 0, 0]}
-                scale={1.0}
-                frameStyle="wall"
-                playerPos={playerPos}
-                onSelectMemory={onSelectMemory}
-              />
-            )}
           </group>
 
           {/* Fish Market Shed */}
@@ -147,7 +144,7 @@ export const VillageBuildings: React.FC<VillageBuildingsProps> = ({
       </ChunkStreamingZone>
 
       {/* ==================================================================== */}
-      {/* 🌾 VILLAGE 2: SHONALI PADDY & MUSTARD PLAINS @ [-15, 0, -85] */}
+      {/* 🌾 VILLAGE 2 STRUCTURAL LANDMARKS @ [-15, 0, -85] */}
       {/* ==================================================================== */}
       <ChunkStreamingZone center={[-15, -85]} activeRadius={190} playerPos={playerPos}>
         <group position={[-15, 0, -85]}>
@@ -181,18 +178,6 @@ export const VillageBuildings: React.FC<VillageBuildingsProps> = ({
                 <meshStandardMaterial color="#dc2626" />
               </mesh>
             </group>
-
-            {paddyMems[0] && (
-              <PhotoFrame3D
-                memory={paddyMems[0]}
-                position={[0, 2.2, 2.55]}
-                rotation={[0, 0, 0]}
-                scale={1.1}
-                frameStyle="wall"
-                playerPos={playerPos}
-                onSelectMemory={onSelectMemory}
-              />
-            )}
           </group>
 
           {/* Tube Well */}
@@ -209,18 +194,6 @@ export const VillageBuildings: React.FC<VillageBuildingsProps> = ({
               <boxGeometry args={[1.2, 0.08, 0.08]} />
               <meshStandardMaterial color="#0f172a" />
             </mesh>
-
-            {paddyMems[1] && (
-              <PhotoFrame3D
-                memory={paddyMems[1]}
-                position={[0, 1.6, 1.2]}
-                rotation={[0, 0, 0]}
-                scale={0.95}
-                frameStyle="signboard"
-                playerPos={playerPos}
-                onSelectMemory={onSelectMemory}
-              />
-            )}
           </group>
 
           {/* Cow Shed */}
@@ -242,7 +215,7 @@ export const VillageBuildings: React.FC<VillageBuildingsProps> = ({
       </ChunkStreamingZone>
 
       {/* ==================================================================== */}
-      {/* 🍃 VILLAGE 3: SRIMANGAL HILL & BAMBOO THICKETS @ [90, 0, 45] */}
+      {/* 🍃 VILLAGE 3 STRUCTURAL LANDMARKS @ [90, 0, 45] */}
       {/* ==================================================================== */}
       <ChunkStreamingZone center={[90, 45]} activeRadius={190} playerPos={playerPos}>
         <group position={[90, 0, 45]}>
@@ -256,18 +229,6 @@ export const VillageBuildings: React.FC<VillageBuildingsProps> = ({
               <sphereGeometry args={[8.0, 16, 16]} />
               <meshStandardMaterial color="#14532d" roughness={0.8} />
             </mesh>
-
-            {teaMems[0] && (
-              <PhotoFrame3D
-                memory={teaMems[0]}
-                position={[-2.8, 3.2, 2.2]}
-                rotation={[0, -Math.PI / 4, 0]}
-                scale={1.15}
-                frameStyle="hanging"
-                playerPos={playerPos}
-                onSelectMemory={onSelectMemory}
-              />
-            )}
           </group>
 
           {/* Two-Story Homestead */}
@@ -284,18 +245,6 @@ export const VillageBuildings: React.FC<VillageBuildingsProps> = ({
               <coneGeometry args={[5.5, 2.4, 4]} />
               <meshStandardMaterial color="#dc2626" />
             </mesh>
-
-            {teaMems[1] && (
-              <PhotoFrame3D
-                memory={teaMems[1]}
-                position={[0, 2.2, 2.55]}
-                rotation={[0, 0, 0]}
-                scale={1.05}
-                frameStyle="wall"
-                playerPos={playerPos}
-                onSelectMemory={onSelectMemory}
-              />
-            )}
           </group>
 
           {/* Bamboo Tea Drying Shed */}
@@ -304,21 +253,34 @@ export const VillageBuildings: React.FC<VillageBuildingsProps> = ({
               <boxGeometry args={[4.5, 3.0, 3.5]} />
               <meshStandardMaterial color="#a16207" roughness={0.7} />
             </mesh>
-
-            {teaMems[2] && (
-              <PhotoFrame3D
-                memory={teaMems[2]}
-                position={[0, 1.6, 1.85]}
-                rotation={[0, 0, 0]}
-                scale={1.0}
-                frameStyle="easel"
-                playerPos={playerPos}
-                onSelectMemory={onSelectMemory}
-              />
-            )}
           </group>
         </group>
       </ChunkStreamingZone>
+
+      {/* ==================================================================== */}
+      {/* 🖼️ DYNAMICALLY STREAMED WORLD MEMORY MEDIA (Chunk-Grouped) */}
+      {/* ==================================================================== */}
+      {memoryChunks.map((chunk, cIdx) => (
+        <ChunkStreamingZone
+          key={`chunk_${cIdx}_${chunk.center[0]}_${chunk.center[1]}`}
+          center={chunk.center}
+          activeRadius={185}
+          playerPos={playerPos}
+        >
+          {chunk.items.map((item) => (
+            <PhotoFrame3D
+              key={`placed_${item.memory.id}_${item.slot.id}`}
+              memory={item.memory}
+              position={item.slot.position}
+              rotation={item.slot.rotation}
+              scale={item.slot.scale}
+              frameStyle={item.slot.frameStyle}
+              playerPos={playerPos}
+              onSelectMemory={onSelectMemory}
+            />
+          ))}
+        </ChunkStreamingZone>
+      ))}
     </group>
   );
 };

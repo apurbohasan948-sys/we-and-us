@@ -7,7 +7,7 @@ export const INITIAL_MEMORIES: Memory[] = [
     title: 'Sunset by the Padma River Port',
     date: '2025-11-14',
     locationName: 'Padma River & Fishing Bazaar',
-    album: 'Village Travels',
+    album: 'Tour & Travel',
     story: 'Sitting by the wooden pier as traditional fishing boats (nao) glided past under the warm golden sky.',
     media: [
       {
@@ -23,7 +23,7 @@ export const INITIAL_MEMORIES: Memory[] = [
         caption: 'River breeze and gentle boat waves',
       },
     ],
-    tags: ['river', 'sunset', 'bazaar', 'peaceful'],
+    tags: ['river', 'sunset', 'bazaar', 'peaceful', 'tour'],
     isFavorite: true,
     createdAt: Date.now() - 10000000,
     updatedAt: Date.now() - 10000000,
@@ -34,8 +34,8 @@ export const INITIAL_MEMORIES: Memory[] = [
     title: 'Fresh Fish Market & Spiced Milk Tea',
     date: '2025-10-05',
     locationName: 'Padma River & Fishing Bazaar',
-    album: 'Countryside Life',
-    story: 'Drinking hot spiced tea from a small roadside stall (Chayer Tong) near the wooden boat dock.',
+    album: 'Friends & Adda',
+    story: 'Drinking hot spiced tea from a small roadside stall (Chayer Tong) near the wooden boat dock with old friends.',
     media: [
       {
         id: 'med_2',
@@ -50,7 +50,7 @@ export const INITIAL_MEMORIES: Memory[] = [
         caption: 'River port atmosphere',
       },
     ],
-    tags: ['tea', 'bazaar', 'docks', 'relaxing'],
+    tags: ['tea', 'bazaar', 'docks', 'friends', 'market'],
     isFavorite: true,
     createdAt: Date.now() - 5000000,
     updatedAt: Date.now() - 5000000,
@@ -61,7 +61,7 @@ export const INITIAL_MEMORIES: Memory[] = [
     title: 'Golden Rice Harvest & Tube Well',
     date: '2025-12-02',
     locationName: 'Shonali Paddy & Mustard Plains',
-    album: 'Countryside Life',
+    album: 'Village Life',
     story: 'Walking through vast paddy fields stretching to the horizon. The cold water from the village tube well was refreshing.',
     media: [
       {
@@ -88,7 +88,7 @@ export const INITIAL_MEMORIES: Memory[] = [
     title: 'Yellow Mustard Flower Carpet',
     date: '2025-01-18',
     locationName: 'Shonali Paddy & Mustard Plains',
-    album: 'Blossom Memories',
+    album: 'Nature & Flowers',
     story: 'Brilliant yellow mustard blossoms framing the earthen courtyard paths near the primary school.',
     media: [
       {
@@ -109,7 +109,7 @@ export const INITIAL_MEMORIES: Memory[] = [
     title: 'Morning Fog in Srimangal Tea Garden',
     date: '2025-01-22',
     locationName: 'Srimangal Hill & Bamboo Thickets',
-    album: 'Nature Expeditions',
+    album: 'Tour & Travel',
     story: 'Rolling green tea garden hills wrapped in soft morning mist. The mountain breeze was fresh and crisp.',
     media: [
       {
@@ -130,7 +130,7 @@ export const INITIAL_MEMORIES: Memory[] = [
     title: 'Bamboo Sanko Bridge & Shapla Pond',
     date: '2025-08-10',
     locationName: 'Srimangal Hill & Bamboo Thickets',
-    album: 'Village Travels',
+    album: 'Nature & Flowers',
     story: 'Carefully balancing across the handmade bamboo footbridge over a clear lotus dighi filled with pink water lilies.',
     media: [
       {
@@ -151,8 +151,8 @@ export const INITIAL_MEMORIES: Memory[] = [
     title: 'Under the Ancient Bot Gach Banyan Canopy',
     date: '2025-06-15',
     locationName: 'Srimangal Hill & Bamboo Thickets',
-    album: 'Nature Expeditions',
-    story: 'Escaping the afternoon heat beneath the massive canopy of a centuries-old Bot Gach Banyan tree.',
+    album: 'Childhood & Family',
+    story: 'Escaping the afternoon heat beneath the massive canopy of a centuries-old Bot Gach Banyan tree with cousins.',
     media: [
       {
         id: 'med_7',
@@ -161,9 +161,72 @@ export const INITIAL_MEMORIES: Memory[] = [
         caption: 'Sprawling Banyan tree branches and aerial roots',
       },
     ],
-    tags: ['banyan', 'botgach', 'trees', 'shade'],
+    tags: ['banyan', 'botgach', 'trees', 'shade', 'family'],
     isFavorite: false,
     createdAt: Date.now() - 6000000,
     updatedAt: Date.now() - 6000000,
+  },
+  {
+    id: 'mem_8',
+    locationId: 'shonali_paddy_village',
+    title: 'School Playground & National Flag Hoisting',
+    date: '2025-03-26',
+    locationName: 'Shonali Primary School Ground',
+    album: 'School & College',
+    story: 'Celebrating Independence Day at the primary school with national anthem, paper flags, and sweet jalebis.',
+    media: [
+      {
+        id: 'med_8',
+        type: 'image',
+        url: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1200&q=80',
+        caption: 'School building and morning assembly ground',
+      },
+    ],
+    tags: ['school', 'flag', 'students', 'education'],
+    isFavorite: true,
+    createdAt: Date.now() - 3000000,
+    updatedAt: Date.now() - 3000000,
+  },
+  {
+    id: 'mem_9',
+    locationId: 'river_bazaar_village',
+    title: 'Eid Gathering at Courtyard House',
+    date: '2025-06-17',
+    locationName: 'Village Tin Homestead',
+    album: 'Eid & Celebrations',
+    story: 'Dressed in new Panjabis and Sarees, cooking delicious Payesh and Semai in the earthen stove courtyard.',
+    media: [
+      {
+        id: 'med_9',
+        type: 'image',
+        url: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80',
+        caption: 'Festive family meal and warm homecoming',
+      },
+    ],
+    tags: ['eid', 'family', 'house', 'celebration'],
+    isFavorite: true,
+    createdAt: Date.now() - 2000000,
+    updatedAt: Date.now() - 2000000,
+  },
+  {
+    id: 'mem_10',
+    locationId: 'river_bazaar_village',
+    title: 'Highway Road Trip Across Padma Bridge',
+    date: '2025-09-01',
+    locationName: 'Padma Highway Bridge',
+    album: 'Tour & Travel',
+    story: 'Cruising down the smooth asphalt highway with wind blowing through the open windows, watching river currents below.',
+    media: [
+      {
+        id: 'med_10',
+        type: 'image',
+        url: 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1200&q=80',
+        caption: 'Open highway stretching across wide horizons',
+      },
+    ],
+    tags: ['highway', 'roadtrip', 'bridge', 'journey'],
+    isFavorite: false,
+    createdAt: Date.now() - 1000000,
+    updatedAt: Date.now() - 1000000,
   },
 ];

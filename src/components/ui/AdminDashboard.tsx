@@ -459,8 +459,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                   <label className="cursor-pointer text-xs text-emerald-400 hover:underline flex items-center space-x-1">
                     <Upload className="w-3.5 h-3.5" />
-                    <span>Upload local photo</span>
-                    <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" multiple />
+                    <span>Upload local photos/videos (Batch)</span>
+                    <input type="file" accept="image/*,video/*" onChange={handleFileUpload} className="hidden" multiple />
                   </label>
                 </div>
               </div>
