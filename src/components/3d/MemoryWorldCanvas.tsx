@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { OrbitControls, AdaptiveDpr, AdaptiveEvents } from '@react-three/drei';
+import { AdaptiveDpr, AdaptiveEvents } from '@react-three/drei';
 import * as THREE from 'three';
-import { LocationConfig, Memory, EnvironmentSettings } from '../../types';
+import { LocationConfig, Memory, EnvironmentSettings, BenchConfig } from '../../types';
 import { EnvironmentScene } from './EnvironmentScene';
 import { TerrainAndRiver } from './TerrainAndRiver';
 import { VillageBuildings } from './VillageBuildings';
@@ -30,22 +30,26 @@ export const MemoryWorldCanvas: React.FC<MemoryWorldCanvasProps> = ({
 }) => {
   const [playerPos, setPlayerPos] = useState<THREE.Vector3>(() => new THREE.Vector3(0, 0, 5));
   const [targetClickPos, setTargetClickPos] = useState<THREE.Vector3 | null>(null);
+  const [activeBench, setActiveBench] = useState<BenchConfig | null>(null);
 
-  // Handle click on ground to walk there
   const handleGroundClick = (e: any) => {
     if (e.point) {
       setTargetClickPos(e.point.clone());
+      setActiveBench(null);
     }
   };
 
-  // Determine shadow setting based on performance quality mode
   const isShadowEnabled = envSettings.quality !== 'low';
 
   return (
     <div className="w-full h-full relative select-none">
       <Canvas
         shadows={isShadowEnabled}
-        dpr={envSettings.quality === 'low' ? [0.8, 1] : [1, Math.min(1.5, typeof window !== 'undefined' ? window.devicePixelRatio : 1)]}
+        dpr={
+          envSettings.quality === 'low'
+            ? [0.8, 1]
+            : [1, Math.min(1.5, typeof window !== 'undefined' ? window.devicePixelRatio : 1)]
+        }
         performance={{ min: 0.5 }}
         gl={{
           powerPreference: 'high-performance',
@@ -55,35 +59,38 @@ export const MemoryWorldCanvas: React.FC<MemoryWorldCanvasProps> = ({
           depth: true,
           precision: envSettings.quality === 'low' ? 'lowp' : 'mediump',
         }}
-        camera={{ position: [0, 10, 15], fov: 50, near: 0.5, far: 80 }}
+        camera={{ position: [0, 8, 12], fov: 72, near: 0.4, far: 140 }}
         onClick={handleGroundClick}
         className="w-full h-full cursor-pointer"
       >
-        {/* Adaptive resolution scaling when FPS drops */}
         <AdaptiveDpr pixelated />
         <AdaptiveEvents />
 
-        {/* Environment Sky & Lighting */}
+        {/* Dynamic Environment, Sky & Weather */}
         <EnvironmentScene
           timeOfDay={envSettings.timeOfDay}
-          isRaining={envSettings.isRaining}
+          weather={envSettings.weather}
+          season={envSettings.season}
           quality={envSettings.quality}
         />
 
-        {/* Island Ground, River & Pathways */}
-        <TerrainAndRiver />
+        {/* Open World Terrain, Rivers & Resting Benches */}
+        <TerrainAndRiver
+          playerPos={playerPos}
+          onSelectBench={(bench) => setActiveBench(bench)}
+        />
 
-        {/* 3D Village Buildings & In-World Physical Photos */}
+        {/* Bangladeshi Village Buildings & In-World 3D Memory Media */}
         <VillageBuildings
           memories={memories}
           playerPos={playerPos}
           onSelectMemory={onSelectMemory}
         />
 
-        {/* Wildlife & Animated Flora */}
+        {/* Ambient Wildlife */}
         <AnimatedFauna timeOfDay={envSettings.timeOfDay} />
 
-        {/* Player Character & Dynamic 3rd Person Camera */}
+        {/* Player Character & Follow Camera */}
         <PlayerCharacter
           onPositionUpdate={setPlayerPos}
           onMovementChange={onMovementChange}
@@ -91,15 +98,8 @@ export const MemoryWorldCanvas: React.FC<MemoryWorldCanvasProps> = ({
           targetClickPos={targetClickPos}
           clearTargetClick={() => setTargetClickPos(null)}
           teleportPos={teleportTarget}
-        />
-
-        {/* Smooth Camera Controls for manual touch/mouse pan */}
-        <OrbitControls
-          enablePan={false}
-          maxPolarAngle={Math.PI / 2.2}
-          minDistance={6}
-          maxDistance={35}
-          rotateSpeed={0.8}
+          activeBench={activeBench}
+          onStandUp={() => setActiveBench(null)}
         />
       </Canvas>
     </div>

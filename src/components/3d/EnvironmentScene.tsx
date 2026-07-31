@@ -1,100 +1,146 @@
 import React, { useRef, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { TimeOfDay, QualityLevel } from '../../types';
+import { TimeOfDay, WeatherType, SeasonType, QualityLevel } from '../../types';
 
 interface EnvironmentSceneProps {
   timeOfDay: TimeOfDay;
-  isRaining: boolean;
+  weather: WeatherType;
+  season?: SeasonType;
   quality?: QualityLevel;
 }
 
 export const EnvironmentScene: React.FC<EnvironmentSceneProps> = ({
   timeOfDay,
-  isRaining,
+  weather,
+  season = 'monsoon',
   quality = 'auto',
 }) => {
   const rainRef = useRef<THREE.Points>(null);
   const starsRef = useRef<THREE.Points>(null);
 
-  // Dynamic particle count based on device quality setting
-  const rainParticleCount = quality === 'low' ? 200 : 400;
-  const starParticleCount = quality === 'low' ? 150 : 300;
+  const isRaining = weather === 'rain';
+  const isFoggy = weather === 'fog';
 
-  // Colors based on TimeOfDay
+  const rainParticleCount = quality === 'low' ? 300 : 600;
+  const starParticleCount = quality === 'low' ? 200 : 450;
+
+  // Rich Lighting & Atmosphere per TimeOfDay
   const environmentColors = useMemo(() => {
     switch (timeOfDay) {
-      case 'sunset':
+      case 'sunrise':
         return {
-          sky: '#f4a261',
-          fog: '#e76f51',
-          ambient: '#ffdda1',
-          ambientIntensity: 0.7,
-          sunColor: '#ff7043',
-          sunIntensity: 2.5,
-          sunPos: [20, 10, -25] as [number, number, number],
+          sky: '#fdba74',
+          fog: '#fed7aa',
+          ambient: '#ffedd5',
+          ambientIntensity: 0.8,
+          sunColor: '#f97316',
+          sunIntensity: 2.2,
+          sunPos: [-40, 12, -20] as [number, number, number],
         };
-      case 'night':
+      case 'morning':
         return {
-          sky: '#0a1128',
-          fog: '#1c2541',
-          ambient: '#3a5a40',
-          ambientIntensity: 0.35,
-          sunColor: '#a3cef1',
-          sunIntensity: 0.8,
-          sunPos: [-15, 25, 20] as [number, number, number],
-        };
-      case 'day':
-      default:
-        return {
-          sky: '#bde0fe',
-          fog: '#e8f1f5',
+          sky: '#bae6fd',
+          fog: '#e0f2fe',
           ambient: '#ffffff',
           ambientIntensity: 0.9,
-          sunColor: '#fff3b0',
-          sunIntensity: 2.2,
-          sunPos: [15, 30, 15] as [number, number, number],
+          sunColor: '#fef08a',
+          sunIntensity: 2.4,
+          sunPos: [-20, 28, -10] as [number, number, number],
+        };
+      case 'noon':
+        return {
+          sky: '#38bdf8',
+          fog: '#e0f2fe',
+          ambient: '#ffffff',
+          ambientIntensity: 1.0,
+          sunColor: '#fef08a',
+          sunIntensity: 2.8,
+          sunPos: [0, 45, 0] as [number, number, number],
+        };
+      case 'afternoon':
+        return {
+          sky: '#7dd3fc',
+          fog: '#e0f2fe',
+          ambient: '#fef3c7',
+          ambientIntensity: 0.85,
+          sunColor: '#facc15',
+          sunIntensity: 2.3,
+          sunPos: [25, 25, 10] as [number, number, number],
+        };
+      case 'sunset':
+        return {
+          sky: '#f97316',
+          fog: '#fb923c',
+          ambient: '#fed7aa',
+          ambientIntensity: 0.7,
+          sunColor: '#ef4444',
+          sunIntensity: 2.4,
+          sunPos: [40, 10, 20] as [number, number, number],
+        };
+      case 'evening':
+        return {
+          sky: '#475569',
+          fog: '#334155',
+          ambient: '#94a3b8',
+          ambientIntensity: 0.45,
+          sunColor: '#fdba74',
+          sunIntensity: 1.1,
+          sunPos: [45, 5, 25] as [number, number, number],
+        };
+      case 'night':
+      default:
+        return {
+          sky: '#0f172a',
+          fog: '#1e293b',
+          ambient: '#334155',
+          ambientIntensity: 0.35,
+          sunColor: '#38bdf8',
+          sunIntensity: 0.8,
+          sunPos: [-20, 30, 20] as [number, number, number],
         };
     }
   }, [timeOfDay]);
 
-  // Generate Starfield
+  const fogRange = useMemo(() => {
+    if (isFoggy) return [5, 35] as [number, number];
+    if (weather === 'cloudy') return [15, 55] as [number, number];
+    return [25, 80] as [number, number];
+  }, [isFoggy, weather]);
+
   const starPositions = useMemo(() => {
     const pos = new Float32Array(starParticleCount * 3);
     for (let i = 0; i < starParticleCount; i++) {
-      pos[i * 3] = (Math.random() - 0.5) * 120;
-      pos[i * 3 + 1] = Math.random() * 50 + 15;
-      pos[i * 3 + 2] = (Math.random() - 0.5) * 120;
+      pos[i * 3] = (Math.random() - 0.5) * 160;
+      pos[i * 3 + 1] = Math.random() * 60 + 20;
+      pos[i * 3 + 2] = (Math.random() - 0.5) * 160;
     }
     return pos;
   }, [starParticleCount]);
 
-  // Generate Raindrops
   const rainPositions = useMemo(() => {
     const pos = new Float32Array(rainParticleCount * 3);
     for (let i = 0; i < rainParticleCount; i++) {
-      pos[i * 3] = (Math.random() - 0.5) * 60;
-      pos[i * 3 + 1] = Math.random() * 30 + 5;
-      pos[i * 3 + 2] = (Math.random() - 0.5) * 60;
+      pos[i * 3] = (Math.random() - 0.5) * 100;
+      pos[i * 3 + 1] = Math.random() * 40 + 5;
+      pos[i * 3 + 2] = (Math.random() - 0.5) * 100;
     }
     return pos;
   }, [rainParticleCount]);
 
   useFrame(() => {
-    // Animate falling rain
     if (isRaining && rainRef.current) {
       const positions = rainRef.current.geometry.attributes.position.array as Float32Array;
       for (let i = 0; i < rainParticleCount; i++) {
-        positions[i * 3 + 1] -= 0.8;
+        positions[i * 3 + 1] -= 1.1;
         if (positions[i * 3 + 1] < 0) {
-          positions[i * 3 + 1] = 30;
+          positions[i * 3 + 1] = 40;
         }
       }
       rainRef.current.geometry.attributes.position.needsUpdate = true;
     }
 
-    // Twinkle stars
-    if (timeOfDay === 'night' && starsRef.current) {
+    if ((timeOfDay === 'night' || timeOfDay === 'evening') && starsRef.current) {
       starsRef.current.rotation.y += 0.0003;
     }
   });
@@ -103,16 +149,10 @@ export const EnvironmentScene: React.FC<EnvironmentSceneProps> = ({
 
   return (
     <>
-      {/* Sky Background Color */}
       <color attach="background" args={[environmentColors.sky]} />
-
-      {/* Atmospheric Soft Fog */}
-      <fog attach="fog" args={[environmentColors.fog, 20, 65]} />
-
-      {/* Ambient Fill Light */}
+      <fog attach="fog" args={[environmentColors.fog, fogRange[0], fogRange[1]]} />
       <ambientLight color={environmentColors.ambient} intensity={environmentColors.ambientIntensity} />
 
-      {/* Main Sun / Moon Directional Light with Optimized Shadows */}
       <directionalLight
         position={environmentColors.sunPos}
         color={environmentColors.sunColor}
@@ -121,36 +161,28 @@ export const EnvironmentScene: React.FC<EnvironmentSceneProps> = ({
         shadow-mapSize-width={shadowMapSize}
         shadow-mapSize-height={shadowMapSize}
         shadow-bias={-0.0005}
-        shadow-camera-far={60}
-        shadow-camera-left={-30}
-        shadow-camera-right={30}
-        shadow-camera-top={30}
-        shadow-camera-bottom={-30}
+        shadow-camera-far={90}
+        shadow-camera-left={-45}
+        shadow-camera-right={45}
+        shadow-camera-top={45}
+        shadow-camera-bottom={-45}
       />
 
-      {/* Night Starfield */}
-      {(timeOfDay === 'night' || timeOfDay === 'sunset') && (
+      {(timeOfDay === 'night' || timeOfDay === 'evening' || timeOfDay === 'sunset') && (
         <points ref={starsRef}>
           <bufferGeometry>
-            <bufferAttribute
-              attach="attributes-position"
-              args={[starPositions, 3]}
-            />
+            <bufferAttribute attach="attributes-position" args={[starPositions, 3]} />
           </bufferGeometry>
-          <pointsMaterial size={0.3} color="#ffffff" transparent opacity={timeOfDay === 'night' ? 0.9 : 0.4} />
+          <pointsMaterial size={0.35} color="#ffffff" transparent opacity={timeOfDay === 'night' ? 0.9 : 0.4} />
         </points>
       )}
 
-      {/* Falling Rain Particles */}
       {isRaining && (
         <points ref={rainRef}>
           <bufferGeometry>
-            <bufferAttribute
-              attach="attributes-position"
-              args={[rainPositions, 3]}
-            />
+            <bufferAttribute attach="attributes-position" args={[rainPositions, 3]} />
           </bufferGeometry>
-          <pointsMaterial size={0.2} color="#8ecae6" transparent opacity={0.6} />
+          <pointsMaterial size={0.25} color="#38bdf8" transparent opacity={0.7} />
         </points>
       )}
     </>

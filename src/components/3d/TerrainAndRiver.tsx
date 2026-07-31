@@ -1,305 +1,309 @@
-import React, { useMemo, useRef, useEffect } from 'react';
+import React, { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { BenchConfig } from '../../types';
 
-const ROCK_POSITIONS: [number, number, number][] = [
-  [-10, 0.2, 3],
-  [-15, 0.15, -15],
-  [12, 0.3, -12],
-  [8, 0.2, 16],
-  [-4, 0.15, -18],
-  [16, 0.25, -2],
-  [-22, 0.3, 14],
-  [22, 0.25, -14],
-  [-5, 0.2, -26],
-  [15, 0.25, -25],
+// Preset Resting Benches across the Bangladeshi Villages
+export const VILLAGE_BENCHES: BenchConfig[] = [
+  { id: 'bench_river', name: 'Padma Riverside Bench', position: [-32, 0, 18], rotation: Math.PI / 4 },
+  { id: 'bench_paddy', name: 'Paddy Field Pavilion Bench', position: [-18, 0, -32], rotation: 0 },
+  { id: 'bench_banyan', name: 'Bot Gach Shade Bench', position: [38, 0, -22], rotation: -Math.PI / 3 },
+  { id: 'bench_tea', name: 'Lake Tea Stall Bench', position: [12, 0, -42], rotation: Math.PI / 2 },
+  { id: 'bench_hill', name: 'Srimangal Hill Gazebo Bench', position: [44, 0, 16], rotation: -Math.PI / 4 },
+  { id: 'bench_flower', name: 'Krishnachura Blossom Bench', position: [23, 0, 28], rotation: Math.PI / 6 },
 ];
 
-const PINE_TREE_POSITIONS: [number, number, number, number][] = [
-  // [x, y, z, scale]
-  [-22, 0, -22, 1.2],
-  [-26, 0, -18, 1.4],
-  [-28, 0, -12, 1.1],
-  [-24, 0, -5, 1.3],
-  [22, 0, -20, 1.2],
-  [25, 0, -15, 1.5],
-  [28, 0, -8, 1.1],
-  [24, 0, 5, 1.3],
-  [-25, 0, 15, 1.4],
-  [-20, 0, 22, 1.2],
-  [-14, 0, 25, 1.1],
-  [-8, 0, 28, 1.3],
-  [18, 0, 20, 1.4],
-  [22, 0, 24, 1.2],
-  [26, 0, 16, 1.1],
-  [28, 0, 22, 1.3],
-  [-15, 0, -26, 1.5],
-  [12, 0, -26, 1.4],
-  [0, 0, -32, 1.6],
-  [5, 0, -28, 1.2],
-  [-8, 0, -29, 1.3],
-];
+interface TerrainAndRiverProps {
+  onSelectBench?: (bench: BenchConfig) => void;
+  playerPos: THREE.Vector3;
+}
 
-const OAK_TREE_POSITIONS: [number, number, number, number][] = [
-  [-12, 0, -3, 1.1],
-  [-8, 0, 3, 1.2],
-  [10, 0, -12, 1.3],
-  [15, 0, 2, 1.1],
-  [-2, 0, -12, 1.2],
-  [4, 0, 15, 1.0],
-];
+export const TerrainAndRiver: React.FC<TerrainAndRiverProps> = ({ onSelectBench, playerPos }) => {
+  const riverMatRef = useRef<THREE.MeshStandardMaterial>(null);
+  const lakeMatRef = useRef<THREE.MeshStandardMaterial>(null);
 
-const FLOWER_POSITIONS: [number, number, number, string][] = [
-  [-5, 0.1, 8, '#ffb703'],
-  [-7, 0.1, 11, '#ff4d6d'],
-  [-4, 0.1, 12, '#3a86ff'],
-  [-8, 0.1, 9, '#ffb703'],
-  [6, 0.1, 4, '#ff4d6d'],
-  [9, 0.1, 6, '#ffb703'],
-  [12, 0.1, 3, '#3a86ff'],
-  [11, 0.1, 7, '#ff4d6d'],
-  [-12, 0.1, -6, '#ffb703'],
-  [-16, 0.1, -10, '#3a86ff'],
-  [16, 0.1, -10, '#ff4d6d'],
-  [14, 0.1, -6, '#ffb703'],
-];
-
-export const TerrainAndRiver: React.FC = () => {
-  const instancedRocksRef = useRef<THREE.InstancedMesh>(null);
-  const instancedPineTrunksRef = useRef<THREE.InstancedMesh>(null);
-  const instancedPineLeavesRef = useRef<THREE.InstancedMesh>(null);
-  const instancedOakTrunksRef = useRef<THREE.InstancedMesh>(null);
-  const instancedOakLeavesRef = useRef<THREE.InstancedMesh>(null);
-  const riverMaterialRef = useRef<THREE.MeshStandardMaterial>(null);
-
-  // Animate water shimmer on frame
+  // Animate gentle water ripples
   useFrame((state) => {
-    if (riverMaterialRef.current) {
-      const t = state.clock.getElapsedTime();
-      riverMaterialRef.current.roughness = 0.1 + Math.sin(t * 2) * 0.04;
+    const t = state.clock.getElapsedTime();
+    if (riverMatRef.current) {
+      riverMatRef.current.roughness = 0.12 + Math.sin(t * 1.8) * 0.04;
+    }
+    if (lakeMatRef.current) {
+      lakeMatRef.current.roughness = 0.15 + Math.cos(t * 1.5) * 0.05;
     }
   });
 
-  // Setup instanced matrices once
-  useEffect(() => {
+  // Instanced Paddy Fields
+  const paddyInstances = useMemo(() => {
+    const matrices: THREE.Matrix4[] = [];
     const dummy = new THREE.Object3D();
-
-    // 1. Rocks
-    if (instancedRocksRef.current) {
-      ROCK_POSITIONS.forEach((pos, idx) => {
-        dummy.position.set(pos[0], pos[1], pos[2]);
-        const scale = 0.5 + (idx % 3) * 0.2;
-        dummy.scale.set(scale, scale, scale);
-        dummy.rotation.set((idx * 0.5) % Math.PI, (idx * 0.8) % Math.PI, 0);
+    for (let x = -32; x <= -10; x += 1.4) {
+      for (let z = -45; z <= -25; z += 1.4) {
+        dummy.position.set(x + (Math.random() - 0.5) * 0.4, 0.4, z + (Math.random() - 0.5) * 0.4);
+        dummy.scale.set(0.6 + Math.random() * 0.3, 0.7 + Math.random() * 0.4, 0.6 + Math.random() * 0.3);
+        dummy.rotation.y = Math.random() * Math.PI;
         dummy.updateMatrix();
-        instancedRocksRef.current!.setMatrixAt(idx, dummy.matrix);
-      });
-      instancedRocksRef.current.instanceMatrix.needsUpdate = true;
+        matrices.push(dummy.matrix.clone());
+      }
     }
-
-    // 2. Pine Trees
-    if (instancedPineTrunksRef.current && instancedPineLeavesRef.current) {
-      PINE_TREE_POSITIONS.forEach(([x, y, z, s], idx) => {
-        // Trunk
-        dummy.position.set(x, y + 1.2 * s, z);
-        dummy.scale.set(0.3 * s, 2.4 * s, 0.3 * s);
-        dummy.rotation.set(0, (idx * 0.7) % Math.PI, 0);
-        dummy.updateMatrix();
-        instancedPineTrunksRef.current!.setMatrixAt(idx, dummy.matrix);
-
-        // Leaves Cone
-        dummy.position.set(x, y + 3.2 * s, z);
-        dummy.scale.set(1.6 * s, 3.5 * s, 1.6 * s);
-        dummy.rotation.set(0, (idx * 0.7) % Math.PI, 0);
-        dummy.updateMatrix();
-        instancedPineLeavesRef.current!.setMatrixAt(idx, dummy.matrix);
-      });
-      instancedPineTrunksRef.current.instanceMatrix.needsUpdate = true;
-      instancedPineLeavesRef.current.instanceMatrix.needsUpdate = true;
-    }
-
-    // 3. Oak Trees
-    if (instancedOakTrunksRef.current && instancedOakLeavesRef.current) {
-      OAK_TREE_POSITIONS.forEach(([x, y, z, s], idx) => {
-        // Trunk
-        dummy.position.set(x, y + 1.5 * s, z);
-        dummy.scale.set(0.4 * s, 3.0 * s, 0.4 * s);
-        dummy.rotation.set(0, (idx * 0.5) % Math.PI, 0);
-        dummy.updateMatrix();
-        instancedOakTrunksRef.current!.setMatrixAt(idx, dummy.matrix);
-
-        // Leaves Sphere
-        dummy.position.set(x, y + 3.8 * s, z);
-        dummy.scale.set(2.2 * s, 2.2 * s, 2.2 * s);
-        dummy.rotation.set(0, (idx * 0.5) % Math.PI, 0);
-        dummy.updateMatrix();
-        instancedOakLeavesRef.current!.setMatrixAt(idx, dummy.matrix);
-      });
-      instancedOakTrunksRef.current.instanceMatrix.needsUpdate = true;
-      instancedOakLeavesRef.current.instanceMatrix.needsUpdate = true;
-    }
+    return matrices;
   }, []);
 
-  // Create river path geometry
-  const riverCurve = useMemo(() => {
-    const points = [
-      new THREE.Vector3(-35, -0.05, -25),
-      new THREE.Vector3(-20, -0.05, -12),
-      new THREE.Vector3(-5, -0.05, 0),
-      new THREE.Vector3(10, -0.05, 8),
-      new THREE.Vector3(25, -0.05, 18),
-      new THREE.Vector3(35, -0.05, 25),
-    ];
-    return new THREE.CatmullRomCurve3(points);
+  // Instanced Tea Bushes on Hill Slopes
+  const teaBushInstances = useMemo(() => {
+    const matrices: THREE.Matrix4[] = [];
+    const dummy = new THREE.Object3D();
+    for (let x = 36; x <= 54; x += 1.8) {
+      for (let z = 2; z <= 28; z += 1.8) {
+        const hillY = Math.sin((x - 36) * 0.2) * 2 + Math.cos((z - 2) * 0.2) * 1.5;
+        dummy.position.set(x + (Math.random() - 0.5) * 0.3, hillY + 0.5, z + (Math.random() - 0.5) * 0.3);
+        dummy.scale.set(1.1, 0.7, 1.1);
+        dummy.updateMatrix();
+        matrices.push(dummy.matrix.clone());
+      }
+    }
+    return matrices;
   }, []);
-
-  const riverGeometry = useMemo(() => {
-    return new THREE.TubeGeometry(riverCurve, 32, 2.8, 6, false);
-  }, [riverCurve]);
 
   return (
     <group>
-      {/* 1. Main Stylized Island Grass Ground */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.1, 0]} receiveShadow>
-        <planeGeometry args={[80, 80, 32, 32]} />
+      {/* 1. Main Terrestrial Ground (140x140 Open World Canvas) */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]} receiveShadow>
+        <planeGeometry args={[140, 140, 64, 64]} />
+        <meshStandardMaterial color="#3d6b35" roughness={0.85} metalness={0.05} />
+      </mesh>
+
+      {/* 2. Meandering Padma / Surma River */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-30, 0.01, 0]}>
+        <planeGeometry args={[14, 140]} />
         <meshStandardMaterial
-          color="#81b29a"
-          roughness={0.85}
-          metalness={0.05}
+          ref={riverMatRef}
+          color="#1d4ed8"
+          roughness={0.15}
+          metalness={0.8}
+          transparent
+          opacity={0.85}
         />
       </mesh>
 
-      {/* Outer Ground Border / Sea level base */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.3, 0]}>
-        <planeGeometry args={[160, 160, 2, 2]} />
-        <meshStandardMaterial color="#3a5a40" roughness={1.0} />
-      </mesh>
-
-      {/* 2. Flowing River Tube Mesh */}
-      <mesh geometry={riverGeometry}>
+      {/* 3. Lotus Lake (Shapla Lake) */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[10, 0.02, -45]}>
+        <circleGeometry args={[12, 32]} />
         <meshStandardMaterial
-          ref={riverMaterialRef}
-          color="#4ea8de"
-          roughness={0.1}
-          metalness={0.8}
+          ref={lakeMatRef}
+          color="#0369a1"
+          roughness={0.2}
+          metalness={0.7}
           transparent
           opacity={0.88}
         />
       </mesh>
 
-      {/* Small Waterfall Splash @ River Origin [-35, 1.5, -25] */}
-      <group position={[-34, 1.2, -24]}>
-        <mesh position={[0, 0, 0]}>
-          <boxGeometry args={[3, 3, 2]} />
-          <meshStandardMaterial color="#495057" roughness={0.9} />
-        </mesh>
-        <mesh position={[0, -0.2, 1]}>
-          <boxGeometry args={[2.5, 2.2, 0.3]} />
-          <meshStandardMaterial color="#caf0f8" transparent opacity={0.7} emissive="#caf0f8" emissiveIntensity={0.5} />
-        </mesh>
-      </group>
-
-      {/* 3. Wooden Bridges crossing River */}
-      {/* Bridge 1 (Central Village) */}
-      <group position={[0, 0.4, 3]}>
-        <mesh position={[0, 0, 0]}>
-          <boxGeometry args={[3.2, 0.4, 7.5]} />
-          <meshStandardMaterial color="#7f5539" roughness={0.7} />
-        </mesh>
-        <mesh position={[-1.4, 0.4, 0]}>
-          <boxGeometry args={[0.3, 0.6, 7.5]} />
-          <meshStandardMaterial color="#9c6644" roughness={0.7} />
-        </mesh>
-        <mesh position={[1.4, 0.4, 0]}>
-          <boxGeometry args={[0.3, 0.6, 7.5]} />
-          <meshStandardMaterial color="#9c6644" roughness={0.7} />
-        </mesh>
-      </group>
-
-      {/* Bridge 2 (Northern Camp Path) */}
-      <group position={[-18, 0.4, -10]} rotation={[0, 0.8, 0]}>
-        <mesh position={[0, 0, 0]}>
-          <boxGeometry args={[2.8, 0.3, 6.5]} />
-          <meshStandardMaterial color="#7f5539" roughness={0.7} />
-        </mesh>
-      </group>
-
-      {/* 4. Cobblestone Pathways connecting locations */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 2]}>
-        <ringGeometry args={[0, 4.5, 16]} />
-        <meshStandardMaterial color="#d4a373" roughness={0.8} />
-      </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, -0.6]} position={[-3, 0.01, 6]}>
-        <planeGeometry args={[1.8, 9]} />
-        <meshStandardMaterial color="#ddb892" roughness={0.8} />
-      </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0.8]} position={[-7, 0.01, -3]}>
-        <planeGeometry args={[1.8, 14]} />
-        <meshStandardMaterial color="#ddb892" roughness={0.8} />
-      </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, -0.7]} position={[4, 0.01, -2]}>
-        <planeGeometry args={[1.8, 9]} />
-        <meshStandardMaterial color="#ddb892" roughness={0.8} />
-      </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0.7]} position={[7, 0.01, 7]}>
-        <planeGeometry args={[1.8, 12]} />
-        <meshStandardMaterial color="#ddb892" roughness={0.8} />
-      </mesh>
-
-      {/* 5. Vibrant Flower Fields */}
-      {FLOWER_POSITIONS.map(([x, y, z, color], idx) => (
-        <group key={idx} position={[x, y, z]}>
-          <mesh position={[0, 0.15, 0]}>
-            <sphereGeometry args={[0.2, 8, 8]} />
-            <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.2} />
+      {/* Water Lilies / Shapla on Lake */}
+      {[
+        [8, 0.04, -43],
+        [12, 0.04, -47],
+        [6, 0.04, -48],
+        [14, 0.04, -42],
+        [10, 0.04, -50],
+      ].map((pos, idx) => (
+        <group key={`lotus_${idx}`} position={pos as [number, number, number]}>
+          <mesh rotation={[-Math.PI / 2, 0, 0]}>
+            <circleGeometry args={[0.5, 12]} />
+            <meshStandardMaterial color="#15803d" />
           </mesh>
-          <mesh position={[0, -0.05, 0]}>
-            <cylinderGeometry args={[0.02, 0.02, 0.3]} />
-            <meshStandardMaterial color="#386641" />
+          <mesh position={[0, 0.15, 0]}>
+            <coneGeometry args={[0.2, 0.3, 8]} />
+            <meshStandardMaterial color="#f43f5e" emissive="#fb7185" emissiveIntensity={0.4} />
           </mesh>
         </group>
       ))}
 
-      {/* 6. Single Draw-Call Instanced Dense Pine Forest */}
+      {/* 4. Concrete Main Road connecting Villages */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 0]}>
+        <planeGeometry args={[6, 120]} />
+        <meshStandardMaterial color="#64748b" roughness={0.9} />
+      </mesh>
+      {/* Brick Cross Roads (Herringbone) */}
+      <mesh rotation={[-Math.PI / 2, 0, Math.PI / 2]} position={[0, 0.018, 0]}>
+        <planeGeometry args={[5, 120]} />
+        <meshStandardMaterial color="#b45309" roughness={0.9} />
+      </mesh>
+
+      {/* 5. Bridges */}
+      {/* Concrete Bridge over Padma River @ [-30, 0.5, 0] */}
+      <group position={[-30, 0.4, 0]}>
+        <mesh position={[0, 0.3, 0]}>
+          <boxGeometry args={[16, 0.6, 5]} />
+          <meshStandardMaterial color="#94a3b8" />
+        </mesh>
+        {/* Railings */}
+        <mesh position={[0, 1.0, 2.4]}>
+          <boxGeometry args={[16, 0.8, 0.2]} />
+          <meshStandardMaterial color="#cbd5e1" />
+        </mesh>
+        <mesh position={[0, 1.0, -2.4]}>
+          <boxGeometry args={[16, 0.8, 0.2]} />
+          <meshStandardMaterial color="#cbd5e1" />
+        </mesh>
+      </group>
+
+      {/* Bamboo Sanko Footbridge @ [-45, 0.4, -10] */}
+      <group position={[-45, 0.4, -10]}>
+        {/* Bamboo Logs */}
+        {[-0.8, -0.4, 0, 0.4, 0.8].map((offset, i) => (
+          <mesh key={i} position={[0, 0, offset]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.12, 0.12, 10]} />
+            <meshStandardMaterial color="#a16207" roughness={0.9} />
+          </mesh>
+        ))}
+        {/* Support Stilts */}
+        <mesh position={[-3, -0.8, 0]}>
+          <cylinderGeometry args={[0.15, 0.15, 2]} />
+          <meshStandardMaterial color="#78350f" />
+        </mesh>
+        <mesh position={[3, -0.8, 0]}>
+          <cylinderGeometry args={[0.15, 0.15, 2]} />
+          <meshStandardMaterial color="#78350f" />
+        </mesh>
+      </group>
+
+      {/* 6. Instanced Paddy Field Crops */}
       <instancedMesh
-        ref={instancedPineTrunksRef}
-        args={[undefined, undefined, PINE_TREE_POSITIONS.length]}
+        args={[undefined, undefined, paddyInstances.length]}
+        onUpdate={(self) => {
+          paddyInstances.forEach((mat, idx) => self.setMatrixAt(idx, mat));
+          self.instanceMatrix.needsUpdate = true;
+        }}
       >
-        <cylinderGeometry args={[1, 1, 1, 8]} />
-        <meshStandardMaterial color="#4a2e1b" roughness={0.9} />
-      </instancedMesh>
-      <instancedMesh
-        ref={instancedPineLeavesRef}
-        args={[undefined, undefined, PINE_TREE_POSITIONS.length]}
-      >
-        <coneGeometry args={[1, 1, 7]} />
-        <meshStandardMaterial color="#2d6a4f" roughness={0.8} />
+        <coneGeometry args={[0.25, 0.9, 4]} />
+        <meshStandardMaterial color="#a3e635" roughness={0.7} />
       </instancedMesh>
 
-      {/* 7. Single Draw-Call Instanced Oak Trees */}
+      {/* 7. Instanced Tea Bushes */}
       <instancedMesh
-        ref={instancedOakTrunksRef}
-        args={[undefined, undefined, OAK_TREE_POSITIONS.length]}
+        args={[undefined, undefined, teaBushInstances.length]}
+        onUpdate={(self) => {
+          teaBushInstances.forEach((mat, idx) => self.setMatrixAt(idx, mat));
+          self.instanceMatrix.needsUpdate = true;
+        }}
       >
-        <cylinderGeometry args={[1, 1, 1, 8]} />
-        <meshStandardMaterial color="#582f0e" roughness={0.9} />
-      </instancedMesh>
-      <instancedMesh
-        ref={instancedOakLeavesRef}
-        args={[undefined, undefined, OAK_TREE_POSITIONS.length]}
-      >
-        <dodecahedronGeometry args={[1, 1]} />
-        <meshStandardMaterial color="#52b788" roughness={0.8} />
+        <sphereGeometry args={[0.9, 8, 8]} />
+        <meshStandardMaterial color="#15803d" roughness={0.8} />
       </instancedMesh>
 
-      {/* 8. Single Draw-Call Instanced Rocks */}
-      <instancedMesh
-        ref={instancedRocksRef}
-        args={[undefined, undefined, ROCK_POSITIONS.length]}
-      >
-        <dodecahedronGeometry args={[1, 0]} />
-        <meshStandardMaterial color="#6c757d" roughness={0.9} />
-      </instancedMesh>
+      {/* 8. Bangladeshi Fishing Boats (Nao) along Padma River */}
+      {[
+        [-34, 0.2, 12, 0.3],
+        [-27, 0.2, -18, -0.4],
+        [-33, 0.2, 35, 0.8],
+      ].map((boat, idx) => (
+        <group key={`boat_${idx}`} position={[boat[0], boat[1], boat[2]]} rotation={[0, boat[3], 0]}>
+          {/* Boat Hull */}
+          <mesh position={[0, 0.2, 0]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.6, 0.3, 4.5, 6]} />
+            <meshStandardMaterial color="#451a03" roughness={0.9} />
+          </mesh>
+          {/* Bamboo Roof Canopy (Chhai) */}
+          <mesh position={[0, 0.7, 0]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.7, 0.7, 2.2, 8, 1, true, 0, Math.PI]} />
+            <meshStandardMaterial color="#ca8a04" side={THREE.DoubleSide} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* 9. Bangladeshi Rickshaw Stand near Main Crossroad */}
+      <group position={[3, 0.5, 5]}>
+        {/* Chassis */}
+        <mesh position={[0, 0.3, 0]}>
+          <boxGeometry args={[1.2, 0.3, 1.8]} />
+          <meshStandardMaterial color="#dc2626" />
+        </mesh>
+        {/* Passenger Hood (Hooded Art) */}
+        <mesh position={[0, 0.9, -0.4]}>
+          <sphereGeometry args={[0.7, 12, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />
+          <meshStandardMaterial color="#facc15" />
+        </mesh>
+        {/* Wheels */}
+        <mesh position={[-0.6, 0.1, -0.4]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.35, 0.35, 0.1, 16]} />
+          <meshStandardMaterial color="#1e293b" />
+        </mesh>
+        <mesh position={[0.6, 0.1, -0.4]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.35, 0.35, 0.1, 16]} />
+          <meshStandardMaterial color="#1e293b" />
+        </mesh>
+        <mesh position={[0, 0.1, 0.7]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.35, 0.35, 0.1, 16]} />
+          <meshStandardMaterial color="#1e293b" />
+        </mesh>
+      </group>
+
+      {/* 10. Restable Benches across Villages */}
+      {VILLAGE_BENCHES.map((bench) => {
+        const isNear = playerPos.distanceToSquared(new THREE.Vector3(...bench.position)) < 16;
+        return (
+          <group
+            key={bench.id}
+            position={bench.position}
+            rotation={[0, bench.rotation, 0]}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (onSelectBench) onSelectBench(bench);
+            }}
+          >
+            {/* Wooden Bench Base & Legs */}
+            <mesh position={[-0.7, 0.25, 0]}>
+              <boxGeometry args={[0.1, 0.5, 0.5]} />
+              <meshStandardMaterial color="#451a03" />
+            </mesh>
+            <mesh position={[0.7, 0.25, 0]}>
+              <boxGeometry args={[0.1, 0.5, 0.5]} />
+              <meshStandardMaterial color="#451a03" />
+            </mesh>
+            {/* Wooden Planks */}
+            <mesh position={[0, 0.5, 0]}>
+              <boxGeometry args={[1.6, 0.08, 0.5]} />
+              <meshStandardMaterial color="#a16207" roughness={0.7} />
+            </mesh>
+            <mesh position={[0, 0.9, -0.22]}>
+              <boxGeometry args={[1.6, 0.5, 0.08]} />
+              <meshStandardMaterial color="#a16207" roughness={0.7} />
+            </mesh>
+
+            {/* Glowing Sit Prompt when near */}
+            {isNear && (
+              <pointLight color="#fef08a" intensity={2.0} distance={3} position={[0, 0.8, 0]} />
+            )}
+          </group>
+        );
+      })}
+
+      {/* 11. Endless World Borders (Thick Bamboo Groves & Misty Mountains) */}
+      <group position={[0, 0, -68]}>
+        <mesh position={[0, 6, 0]}>
+          <boxGeometry args={[140, 12, 4]} />
+          <meshStandardMaterial color="#14532d" roughness={0.9} />
+        </mesh>
+      </group>
+      <group position={[0, 0, 68]}>
+        <mesh position={[0, 6, 0]}>
+          <boxGeometry args={[140, 12, 4]} />
+          <meshStandardMaterial color="#14532d" roughness={0.9} />
+        </mesh>
+      </group>
+      <group position={[-68, 0, 0]}>
+        <mesh position={[0, 6, 0]}>
+          <boxGeometry args={[4, 12, 140]} />
+          <meshStandardMaterial color="#14532d" roughness={0.9} />
+        </mesh>
+      </group>
+      <group position={[68, 0, 0]}>
+        <mesh position={[0, 6, 0]}>
+          <boxGeometry args={[4, 12, 140]} />
+          <meshStandardMaterial color="#14532d" roughness={0.9} />
+        </mesh>
+      </group>
     </group>
   );
 };

@@ -1,13 +1,12 @@
 export type LocationType =
-  | 'home'
-  | 'cherry_tree'
-  | 'school'
-  | 'camp'
-  | 'beach'
-  | 'mountain'
-  | 'coffee_shop'
-  | 'birthday'
-  | 'night_sky';
+  | 'river_village'
+  | 'paddy_village'
+  | 'flower_village'
+  | 'bamboo_village'
+  | 'forest_village'
+  | 'lake_village'
+  | 'hill_village'
+  | 'farm_village';
 
 export interface LocationConfig {
   id: LocationType;
@@ -42,19 +41,31 @@ export interface Memory {
   updatedAt: number;
 }
 
-export type TimeOfDay = 'day' | 'sunset' | 'night';
+export type TimeOfDay = 'sunrise' | 'morning' | 'noon' | 'afternoon' | 'sunset' | 'evening' | 'night';
+
+export type WeatherType = 'sunny' | 'cloudy' | 'rain' | 'fog';
+
+export type SeasonType = 'spring' | 'summer' | 'monsoon' | 'autumn' | 'late_autumn' | 'winter';
 
 export type QualityLevel = 'auto' | 'high' | 'medium' | 'low';
 
 export interface EnvironmentSettings {
   timeOfDay: TimeOfDay;
+  weather: WeatherType;
+  season: SeasonType;
   isRaining: boolean;
   soundEnabled: boolean;
   musicVolume: number; // 0 to 1
   sfxVolume: number; // 0 to 1
-  timeSpeed: number; // cycle speed if auto
-  isAutoTime: boolean;
   quality: QualityLevel;
 }
 
 export type ViewMode = '3d' | 'timeline' | 'map' | 'albums';
+
+export interface BenchConfig {
+  id: string;
+  name: string;
+  position: [number, number, number];
+  rotation: number; // Y angle in rad
+}
+
